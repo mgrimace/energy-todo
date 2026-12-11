@@ -1,4 +1,3 @@
-import React from 'react'
 import ThemeSelector from './ThemeSelector'
 import FocusToggle from './FocusToggle'
 import TintSlider from './TintSlider'

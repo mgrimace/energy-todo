@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CaretDownIcon, CaretRightIcon, CaretUpIcon } from '@phosphor-icons/react'
 
 const ENERGY_ORDER = ['low', 'medium', 'high']

@@ -1,5 +1,3 @@
-import React from 'react'
-
 const config = {
   low: { label: 'Low', listLabel: 'Quick win' },
   medium: { label: 'Medium', listLabel: 'Balanced' },

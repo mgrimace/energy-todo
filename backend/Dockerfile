@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 
 # Stage 1 — build the React frontend
-FROM node:20-slim AS frontend-builder
+FROM node:26-slim AS frontend-builder
 WORKDIR /app/frontend
 COPY frontend/package*.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --silent --no-audit --no-fund
@@ -11,7 +11,7 @@ COPY frontend/src ./src
 RUN npm run build
 
 # Stage 2 — prepare Rust dependency recipe
-FROM rust:1.88-slim AS chef
+FROM rust:1.100-slim AS chef
 RUN cargo install cargo-chef --locked
 WORKDIR /app/backend
 COPY backend/Cargo.toml ./
@@ -20,7 +20,7 @@ COPY backend/src ./src
 RUN cargo chef prepare --recipe-path recipe.json
 
 # Stage 3 — build Rust backend using cached dependencies
-FROM rust:1.88-slim AS backend-builder
+FROM rust:1.100-slim AS backend-builder
 COPY --from=chef /usr/local/cargo/bin/cargo-chef /usr/local/cargo/bin/cargo-chef
 WORKDIR /app/backend
 COPY --from=chef /app/backend/recipe.json recipe.json

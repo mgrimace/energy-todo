@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CaretDownIcon, CheckIcon } from '@phosphor-icons/react'
 import { useTheme } from '../context/ThemeContext'
 

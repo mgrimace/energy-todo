@@ -94,7 +94,7 @@ Your tasks are saved in the `energy-data/` directory on your machine, so they pe
 
 ### Local Development
 
-**Prerequisites:** Node.js, Rust, and Cargo
+**Prerequisites:** Node.js 22.12+ (Vite also accepts 20.19+), Rust, and Cargo
 
 **Frontend:**
 ```bash
