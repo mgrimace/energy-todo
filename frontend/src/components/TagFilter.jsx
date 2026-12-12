@@ -1,7 +1,11 @@
 import React from 'react'
 import { FunnelIcon } from '@phosphor-icons/react'
 
-const MAX_COLLAPSED = 3
+// The row under the tabs (narrow) holds 3 before "+N"; the desktop column has room for more.
+// WIDE_QUERY must match the desktop breakpoint in styles.css (Filter & Search Controls).
+const MAX_COLLAPSED_ROW = 3
+const MAX_COLLAPSED_COLUMN = 8
+const WIDE_QUERY = '(min-width: 900px)'
 const DOUBLE_TAP_MS = 300
 
 // Does a todo pass the energy tab? Mirrors App's matchesEnergyFilter.
@@ -25,9 +29,21 @@ const toggleKey = (filter, key) => {
   return keys.length > 0 ? { ...filter, keys } : EMPTY_TAG_FILTER
 }
 
+const useIsWide = () => {
+  const [wide, setWide] = React.useState(() => window.matchMedia(WIDE_QUERY).matches)
+  React.useEffect(() => {
+    const query = window.matchMedia(WIDE_QUERY)
+    const onChange = event => setWide(event.matches)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+  return wide
+}
+
 export default function TagFilter({ todos, filter, tagFilter, setTagFilter }) {
   const [expanded, setExpanded] = React.useState(false)
   const lastTapRef = React.useRef(null)
+  const maxCollapsed = useIsWide() ? MAX_COLLAPSED_COLUMN : MAX_COLLAPSED_ROW
 
   // Order is global (stable while switching energy tabs); counts are
   // contextual (what you'd actually get if you picked that tag now).
@@ -106,7 +122,7 @@ export default function TagFilter({ todos, filter, tagFilter, setTagFilter }) {
     : { 'aria-hidden': 'true' }
   const labelText = !hasFilter ? 'Tags' : hiding ? 'Hiding' : 'Showing'
 
-  const hiddenCount = Math.max(0, stats.length - MAX_COLLAPSED)
+  const hiddenCount = Math.max(0, stats.length - maxCollapsed)
 
   return (
     <div
@@ -123,7 +139,7 @@ export default function TagFilter({ todos, filter, tagFilter, setTagFilter }) {
           {stats.map((s, index) => {
             const selected = keys.includes(s.key)
             // Selected tags are never tucked behind "+N".
-            const isOverflow = index >= MAX_COLLAPSED && !selected
+            const isOverflow = index >= maxCollapsed && !selected
             const action = selected ? 'remove' : hiding ? 'hide' : 'show only'
             return (
               <button
