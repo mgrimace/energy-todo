@@ -1405,6 +1405,30 @@ button.tag-filter-label:focus-visible {
   .tag-filter-chip::after,
   .tag-filter-more::after { inset: 0 -6px; }
 
+  /* Unify the right side: header controls and footer toggles take the tag column's width, so their
+     edges line up with the funnel on the left and the counts on the right. */
+  .app:has(.tag-filter) .header-actions,
+  .app:has(.tag-filter) .app-footer {
+    width: var(--size-tag-column);
+    margin-left: auto;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  /* The column is narrow, so show the palette only. The name stays in the menu and for screen readers
+     (same visually-hidden treatment as the mobile layout). */
+  .theme-selector-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+    white-space: nowrap;
+  }
+
   /* The search tab is 1/6 of a narrower row; give it room while in use (as the mobile layout does) */
   .search { transition: flex-grow var(--motion-standard); }
   .filter-row:has(.search:focus-within) .search,
