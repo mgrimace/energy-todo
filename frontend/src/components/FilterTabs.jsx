@@ -36,11 +36,8 @@ export default function FilterTabs({ filter, setFilter, search, onSearchChange }
     if (!track) return undefined
 
     const syncTintHeight = () => {
-      // The page edge stops at the track, whose own border leaves the active tab open.
-      const rect = track.getBoundingClientRect()
-      root.style.setProperty('--page-tint-height', `${rect.bottom + window.scrollY}px`)
-      root.style.setProperty('--page-tint-track-left', `${rect.left + window.scrollX}px`)
-      root.style.setProperty('--page-tint-track-right', `${rect.right + window.scrollX}px`)
+      const bottom = track.getBoundingClientRect().bottom + window.scrollY
+      root.style.setProperty('--page-tint-height', `${bottom}px`)
     }
 
     syncTintHeight()
@@ -54,8 +51,6 @@ export default function FilterTabs({ filter, setFilter, search, onSearchChange }
       observer.disconnect()
       window.removeEventListener('resize', syncTintHeight)
       root.style.removeProperty('--page-tint-height')
-      root.style.removeProperty('--page-tint-track-left')
-      root.style.removeProperty('--page-tint-track-right')
     }
   }, [])
 

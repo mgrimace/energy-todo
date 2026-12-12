@@ -75,6 +75,7 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
   --line-height-base: 1.3;
+  --line-height-task: 1.4;
 
   /* ========== BORDER & RADIUS SYSTEM ========== */
   --radius-xs: 2px;
@@ -132,8 +133,6 @@
   --tint-via: var(--tint-neutral);
   --tint-to: var(--tint-neutral);
   --page-tint-height: 0px;
-  --page-tint-track-left: 0px;
-  --page-tint-track-right: 0px;
   --size-tint-slider-width: 5rem;
   --size-tint-slider-thumb: 12px;
   --size-tint-slider-track: 2px;
@@ -176,9 +175,7 @@ body {
   font-family: var(--font-family-base);
   background: var(--color-bg);
   background-image:
-    linear-gradient(to right, var(--page-tint-edge) 0 var(--page-tint-track-left),
-      transparent var(--page-tint-track-left) var(--page-tint-track-right),
-      var(--page-tint-edge) var(--page-tint-track-right)),
+    linear-gradient(var(--page-tint-edge), var(--page-tint-edge)),
     linear-gradient(to right, var(--page-tint-start), var(--page-tint-mid), var(--page-tint-end));
   background-size: 100% var(--border-hairline), 100% var(--page-tint-height);
   background-position: 0 calc(var(--page-tint-height) - var(--border-hairline)), 0 0;
@@ -691,7 +688,7 @@ main {
   color: var(--task-energy-accent, var(--color-text-muted));
   cursor: pointer;
   transition: background-color var(--motion-fast);
-  line-height: 1.4; /* intentional one-off: no --line-height token at 1.4 */
+  line-height: var(--line-height-task);
   text-transform: lowercase;
   text-decoration: underline;
   text-decoration-style: dotted;
@@ -729,7 +726,7 @@ main {
   color: var(--color-text);
   padding: var(--spacing-xs) 0;
   height: auto;
-  line-height: 1.4; /* intentional one-off: no --line-height token at 1.4 */
+  line-height: var(--line-height-task);
 }
 
 #task-title::placeholder {
@@ -764,7 +761,7 @@ main {
   cursor: pointer;
   border-radius: 0;
   font-size: var(--font-size-input);
-  line-height: 1.4; /* intentional one-off: no --line-height token at 1.4 */
+  line-height: var(--line-height-task);
   position: relative;
 }
 
@@ -963,7 +960,7 @@ main {
   overflow-x: clip;
   scroll-snap-type: x proximity;
   position: relative;
-  border-bottom: var(--border-hairline) solid var(--ui-line);
+  border-bottom: var(--border-hairline) solid transparent; /* the page edge supplies the visible rule */
   margin-left: 0;
   padding-left: 0;
   padding-right: 0;
@@ -1349,6 +1346,8 @@ button.tag-filter-label:focus-visible {
   .app:has(.tag-filter) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--size-tag-column);
+    /* A long tag column grows the list row, not the task-entry row. */
+    grid-template-rows: auto auto auto 1fr;
     column-gap: var(--spacing-2xl);
     row-gap: var(--spacing-lg);
     align-items: start;
@@ -1382,7 +1381,7 @@ button.tag-filter-label:focus-visible {
     top: calc(var(--spacing-sm) / -2);
   }
 
-  /* main joins the page grid (subgrid) so its tab row and the header controls share one row */
+  /* main shares the page grid so its tab row and the header controls stay aligned. */
   .app:has(.tag-filter) > main {
     grid-column: 1 / -1;
     grid-row: 2 / span 3;
@@ -1415,7 +1414,7 @@ button.tag-filter-label:focus-visible {
 
   /* Column starts on the task input's row and stays in view while the list scrolls */
   .tag-filter {
-    --tag-header-height: calc(1.4 * var(--font-size-input) + 2 * var(--spacing-xs)); /* #task-title height */
+    --tag-header-height: calc(var(--line-height-task) * var(--font-size-input) + 2 * var(--spacing-xs));
     --tag-subdued: color-mix(in srgb, var(--color-text-muted) 70%, transparent); /* ~4.8:1; --text-dim is ~3:1 */
     grid-column: 2;
     grid-row: 2 / span 2;
@@ -1423,6 +1422,7 @@ button.tag-filter-label:focus-visible {
     grid-template-columns: auto minmax(0, 1fr);
     align-content: start;
     align-items: center;
+    align-self: start;
     justify-content: stretch;
     gap: 0 var(--spacing-sm); /* .filter-row sets a row gap too; the header rule must sit flush */
     margin-top: 0;
