@@ -158,88 +158,91 @@ export default function App() {
           <FilterTabs filter={filter} setFilter={setFilter} search={search} onSearchChange={setSearch} />
           <TagFilter todos={todos} filter={filter} tagFilter={tagFilter} setTagFilter={setTagFilter} />
         </div>
+        <div className="list-area">
+          {loading ? (
+            <p className="muted">Loading...</p>
+          ) : (
+            <div className="list">
+              {activeTodos.length === 0 && completedTodos.length === 0 ? <p className="muted">No matching todos</p> : null}
 
-        {loading ? (
-          <p className="muted">Loading...</p>
-        ) : (
-          <div className="list">
-            {activeTodos.length === 0 && completedTodos.length === 0 ? <p className="muted">No matching todos</p> : null}
-
-            <DndContext sensors={sensors} modifiers={[restrictToVerticalAxis]} onDragStart={onDragStart} onDragEnd={onActiveDragEnd} onDragCancel={onDragCancel}>
-              <div className="stacked-list active-stack">
-                <SortableContext
-                  items={activeTodos.map(todo => String(todo.id))}
-                  strategy={verticalListSortingStrategy}
-                >
-                  {activeTodos.map((t, index) => (
-                    <SortableActiveTodo
-                      key={t.id}
-                      todo={t}
-                      isFirst={index === 0}
-                      isLast={index === activeTodos.length - 1}
-                      prevEnergy={activeTodos[index - 1]?.energy}
-                      nextEnergy={activeTodos[index + 1]?.energy}
-                      onMoveToTop={() => moveActiveTodo(t.id, 'top')}
-                      onMoveToBottom={() => moveActiveTodo(t.id, 'bottom')}
-                      onToggle={() => updateTodo(t.id, { completed: !t.completed })}
-                      onDelete={() => deleteTodo(t.id)}
-                      onEdit={(title) => updateTodo(t.id, { title })}
-                      onEditTags={(tags) => updateTodo(t.id, { tags })}
-                      onToggleEnergy={(energy) => updateTodo(t.id, { energy })}
-                    />
-                  ))}
-                </SortableContext>
-              </div>
-              <DragOverlay>
-                {activeId ? (
-                  <TodoCard
-                    todo={todos.find(t => String(t.id) === String(activeId))}
-                    onToggle={() => {}}
-                    onDelete={() => {}}
-                    onEditTitle={() => {}}
-                    onEditTags={() => {}}
-                    onToggleEnergy={() => {}}
-                  />
-                ) : null}
-              </DragOverlay>
-            </DndContext>
-
-            {completedTodos.length > 0 ? (
-              <section className="completed-section" aria-label="Completed todos">
-                <div className="completed-divider">
-                  <span>Completed</span>
-                  <button
-                    type="button"
-                    className="completed-clear-btn"
-                    onClick={clearCompletedTodos}
-                    aria-label={hasTagFilter ? 'Delete completed tasks matching the tag filter' : 'Delete all completed tasks'}
+              <DndContext sensors={sensors} modifiers={[restrictToVerticalAxis]} onDragStart={onDragStart} onDragEnd={onActiveDragEnd} onDragCancel={onDragCancel}>
+                <div className="stacked-list active-stack">
+                  <SortableContext
+                    items={activeTodos.map(todo => String(todo.id))}
+                    strategy={verticalListSortingStrategy}
                   >
-                    <span className="completed-clear-chip">{clearLabel}</span>
-                    </button>
+                    {activeTodos.map((t, index) => (
+                      <SortableActiveTodo
+                        key={t.id}
+                        todo={t}
+                        isFirst={index === 0}
+                        isLast={index === activeTodos.length - 1}
+                        prevEnergy={activeTodos[index - 1]?.energy}
+                        nextEnergy={activeTodos[index + 1]?.energy}
+                        onMoveToTop={() => moveActiveTodo(t.id, 'top')}
+                        onMoveToBottom={() => moveActiveTodo(t.id, 'bottom')}
+                        onToggle={() => updateTodo(t.id, { completed: !t.completed })}
+                        onDelete={() => deleteTodo(t.id)}
+                        onEdit={(title) => updateTodo(t.id, { title })}
+                        onEditTags={(tags) => updateTodo(t.id, { tags })}
+                        onToggleEnergy={(energy) => updateTodo(t.id, { energy })}
+                      />
+                    ))}
+                  </SortableContext>
                 </div>
-                <div className="completed-list stacked-list">
-                  {completedTodos.map(t => (
+                <DragOverlay>
+                  {activeId ? (
                     <TodoCard
-                      key={t.id}
-                      todo={t}
-                      onToggle={() => updateTodo(t.id, { completed: !t.completed })}
-                      onDelete={() => deleteTodo(t.id)}
-                      onEditTitle={(title) => updateTodo(t.id, { title })}
-                      onEditTags={(tags) => updateTodo(t.id, { tags })}
-                      onToggleEnergy={(energy) => updateTodo(t.id, { energy })}
+                      todo={todos.find(t => String(t.id) === String(activeId))}
+                      onToggle={() => {}}
+                      onDelete={() => {}}
+                      onEditTitle={() => {}}
+                      onEditTags={() => {}}
+                      onToggleEnergy={() => {}}
                     />
-                  ))}
-                </div>
-              </section>
-            ) : null}
-          </div>
-        )}
-      </main>
+                  ) : null}
+                </DragOverlay>
+              </DndContext>
 
-      <footer className="app-footer">
-        <TintToggles />
-        <ThemeToggle />
-      </footer>
+              {completedTodos.length > 0 ? (
+                <section className="completed-section" aria-label="Completed todos">
+                  <div className="completed-divider">
+                    <span>Completed</span>
+                    <button
+                      type="button"
+                      className="completed-clear-btn"
+                      onClick={clearCompletedTodos}
+                      aria-label={hasTagFilter ? 'Delete completed tasks matching the tag filter' : 'Delete all completed tasks'}
+                    >
+                      <span className="completed-clear-chip">{clearLabel}</span>
+                      </button>
+                  </div>
+                  <div className="completed-list stacked-list">
+                    {completedTodos.map(t => (
+                      <TodoCard
+                        key={t.id}
+                        todo={t}
+                        onToggle={() => updateTodo(t.id, { completed: !t.completed })}
+                        onDelete={() => deleteTodo(t.id)}
+                        onEditTitle={(title) => updateTodo(t.id, { title })}
+                        onEditTags={(tags) => updateTodo(t.id, { tags })}
+                        onToggleEnergy={(energy) => updateTodo(t.id, { energy })}
+                      />
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+            </div>
+          )}
+          <footer className="app-footer" role="contentinfo">
+            <TintToggles />
+            <div className="theme-mode">
+              <span>Mode:</span>
+              <ThemeToggle />
+            </div>
+          </footer>
+        </div>
+      </main>
     </div>
   )
 }

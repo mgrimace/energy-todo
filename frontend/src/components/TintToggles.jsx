@@ -40,7 +40,7 @@ export default function TintToggles() {
 
   return (
     <div className="tint-toggles" role="group" aria-label="Tint">
-      <span className="tint-toggles-label">Tint Toggles:</span>
+      <span className="tint-toggles-label">Tint:</span>
       {TARGETS.map(({ key, label, Icon }) => (
         <button
           key={key}

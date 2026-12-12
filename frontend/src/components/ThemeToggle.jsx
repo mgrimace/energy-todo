@@ -9,6 +9,7 @@ export default function ThemeToggle() {
       className="btn-icon theme-toggle"
       onClick={toggleMode}
       aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
     >
       {mode === 'dark' ? <SunIcon size={16} /> : <MoonIcon size={16} />}
     </button>

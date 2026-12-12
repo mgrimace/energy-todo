@@ -425,11 +425,15 @@ main {
   transition: opacity var(--motion-standard);
 }
 
+.list-area {
+  order: 3;
+  min-width: 0;
+}
+
 .list {
   display: flex;
   flex-direction: column;
   gap: 0;
-  order: 3;
 }
 
 .list > * + * {
@@ -858,7 +862,7 @@ main {
   color: var(--task-energy-accent, var(--color-text));
   font-weight: var(--font-weight-medium);
   margin-bottom: calc(-1 * var(--border-hairline));
-  height: calc(var(--size-chip-height) + var(--border-hairline));
+  height: calc(var(--size-chip-height) + 2 * var(--border-hairline));
   box-shadow: var(--shadow-tab-active);
 }
 
@@ -1323,7 +1327,7 @@ button.tag-filter-label:focus-visible {
 }
 
 /* Desktop (>= 900px, mirrored by WIDE_QUERY in TagFilter.jsx): the right-hand side becomes one column
-   shared by the tag filter, the header controls (in the tab row) and the footer toggles. The list
+   shared by the tag filter and the header controls (in the tab row). The list
    shrinks to make room (the container width is unchanged). Below 900px none of this applies. The
    column only exists while there are tags, so :has() collapses back to the single column otherwise. */
 @media (min-width: 900px) {
@@ -1375,8 +1379,8 @@ button.tag-filter-label:focus-visible {
 
   .app:has(.tag-filter) .list-controls { display: contents; }
   .app:has(.tag-filter) .list-controls > .filter-row:not(.tag-filter) { grid-column: 1; grid-row: 1; }
-  .app:has(.tag-filter) .task-input { grid-column: 1; grid-row: 2; }
-  .app:has(.tag-filter) .list { grid-column: 1; grid-row: 3; }
+  .app:has(.tag-filter) .task-input { grid-column: 1; grid-row: 2; align-self: start; }
+  .app:has(.tag-filter) .list-area { grid-column: 1; grid-row: 3; }
 
   .app:has(.tag-filter) .task-title-row {
     position: relative;
@@ -1392,17 +1396,6 @@ button.tag-filter-label:focus-visible {
     border-bottom: inherit;
     z-index: 1;
     pointer-events: none;
-  }
-
-  /* Footer toggles sit at the foot of the column, under a rule like the one under the tag heading */
-  .app:has(.tag-filter) > .app-footer {
-    grid-column: 2;
-    grid-row: 5;
-    margin-top: 0;
-    padding-top: var(--spacing-md);
-    border-top: var(--border-hairline) solid var(--color-border);
-    justify-content: space-between;
-    gap: 0;
   }
 
   /* The theme name is hidden here (the column is narrow): palette only. The name stays in the menu and for
@@ -1948,7 +1941,8 @@ button.energy-badge:focus-visible {
   font-size: var(--font-size-xs);
 }
 
-.tint-toggles {
+.tint-toggles,
+.theme-mode {
   display: inline-flex;
   align-items: center;
 }
@@ -1956,15 +1950,16 @@ button.energy-badge:focus-visible {
 .tint-toggles .icon-toggle {
   min-width: 0;
   padding: 0 var(--spacing-sm);
+  position: relative;
 }
 
-.tint-toggles::after {
+.tint-toggles .icon-toggle[aria-pressed='false']::after {
   content: '';
-  align-self: center;
-  width: var(--border-hairline);
-  height: var(--size-icon-ui-sm);
-  margin-left: var(--spacing-md);
-  background: var(--color-border-strong);
+  position: absolute;
+  width: var(--size-icon-sm);
+  height: var(--border-hairline);
+  background: currentColor;
+  transform: rotate(-45deg);
 }
 
 .icon-toggle {
@@ -2109,6 +2104,11 @@ button.energy-badge:focus-visible {
 }
 
 @media (max-width: 599px) {
+  .app-footer {
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-sm);
+  }
+
   .theme-selector-label {
     position: absolute;
     width: 1px;
@@ -2292,12 +2292,25 @@ button.energy-badge:focus-visible {
     height: var(--size-tap-target);
   }
 
+  .tint-toggles .icon-toggle,
+  .theme-mode .theme-toggle {
+    min-width: var(--size-tap-target);
+    min-height: var(--size-tap-target);
+  }
+
   .tint-slider-field {
     --size-tint-slider-thumb: var(--size-tint-slider-thumb-touch);
   }
 
   .tint-slider {
     height: var(--size-tap-target);
+  }
+}
+
+@media (max-width: 599px) and (pointer: coarse) {
+  .tint-toggles .icon-toggle,
+  .theme-mode .theme-toggle {
+    min-width: var(--size-chip-height);
   }
 }
 
