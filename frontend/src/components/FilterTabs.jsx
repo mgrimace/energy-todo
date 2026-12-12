@@ -14,10 +14,7 @@ export default function FilterTabs({ filter, setFilter, search, onSearchChange }
   const tabRefs = React.useRef([])
   const searchInputRef = React.useRef(null)
   const trackRef = React.useRef(null)
-  const selectedIndex = React.useMemo(
-    () => Math.max(0, TAB_CONFIG.findIndex(tab => tab.key === filter)),
-    [filter]
-  )
+  const selectedIndex = Math.max(0, TAB_CONFIG.findIndex(tab => tab.key === filter))
   const [focusIndex, setFocusIndex] = React.useState(selectedIndex)
   const activeTab = TAB_CONFIG[selectedIndex]
 

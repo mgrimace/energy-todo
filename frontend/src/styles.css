@@ -152,6 +152,7 @@
   /* ========== INTERFACE DIM ========== */
   --ui-dim-floor: 0.45;
   --ui-opacity: calc(1 - var(--ui-dim) * (1 - var(--ui-dim-floor)));
+  --ui-line: color-mix(in srgb, var(--color-border) calc(var(--ui-opacity) * 100%), transparent);
 
   /* ========== SHADOWS ========== */
   --shadow-color: color-mix(in srgb, black 20%, transparent);
@@ -192,7 +193,7 @@ body {
   --page-tint-start: var(--tint-from);
   --page-tint-mid: var(--tint-via);
   --page-tint-end: var(--tint-to);
-  --page-tint-edge: color-mix(in srgb, var(--color-border) calc(var(--ui-opacity) * 100%), transparent);
+  --page-tint-edge: var(--ui-line);
 }
 
 :root[data-energy-filter='low']    { --tint-from: var(--tint-low);    --tint-via: var(--tint-low);    --tint-to: var(--tint-low); }
@@ -516,6 +517,21 @@ main {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   margin-left: var(--spacing-xs);
+}
+
+/* Keep the theme name available to screen readers where the controls are compact. */
+@media (max-width: 599px), (min-width: 900px) {
+  .theme-selector-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+    white-space: nowrap;
+  }
 }
 
 .theme-selector-caret {
@@ -947,7 +963,7 @@ main {
   overflow-x: clip;
   scroll-snap-type: x proximity;
   position: relative;
-  border-bottom: var(--border-hairline) solid var(--row-line);
+  border-bottom: var(--border-hairline) solid var(--ui-line);
   margin-left: 0;
   padding-left: 0;
   padding-right: 0;
@@ -958,7 +974,6 @@ main {
 }
 
 .filter-pill-button {
-  --filter-active-border: var(--color-border);
   --filter-hover-bg: var(--color-surface-muted);
   flex: 1 1 0;
   min-width: 0;
@@ -977,9 +992,9 @@ main {
   transition: border-color var(--motion-standard), color var(--motion-standard);
 }
 
-.filter-pill-button[data-filter-tone='low']    { --filter-active-border: var(--energy-low-accent);    --filter-hover-bg: var(--energy-low-bg); }
-.filter-pill-button[data-filter-tone='medium'] { --filter-active-border: var(--energy-medium-accent); --filter-hover-bg: var(--energy-medium-bg); }
-.filter-pill-button[data-filter-tone='high']   { --filter-active-border: var(--energy-high-accent);   --filter-hover-bg: var(--energy-high-bg); }
+.filter-pill-button[data-filter-tone='low']    { --filter-hover-bg: var(--energy-low-bg); }
+.filter-pill-button[data-filter-tone='medium'] { --filter-hover-bg: var(--energy-medium-bg); }
+.filter-pill-button[data-filter-tone='high']   { --filter-hover-bg: var(--energy-high-bg); }
 
 .filter-pill-chip {
   display: inline-flex;
@@ -1396,20 +1411,6 @@ button.tag-filter-label:focus-visible {
     border-bottom: inherit;
     z-index: 1;
     pointer-events: none;
-  }
-
-  /* The theme name is hidden here (the column is narrow): palette only. The name stays in the menu and for
-     screen readers (same visually-hidden treatment as the mobile layout). */
-  .theme-selector-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
-    white-space: nowrap;
   }
 
   /* Column starts on the task input's row and stays in view while the list scrolls */
@@ -2107,18 +2108,6 @@ button.energy-badge:focus-visible {
   .app-footer {
     gap: var(--spacing-xs);
     margin-top: var(--spacing-sm);
-  }
-
-  .theme-selector-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
-    white-space: nowrap;
   }
 
   .task-input {
