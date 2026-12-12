@@ -176,8 +176,8 @@ body {
   background-image:
     linear-gradient(var(--page-tint-edge), var(--page-tint-edge)),
     linear-gradient(to right, var(--page-tint-start), var(--page-tint-mid), var(--page-tint-end));
-  background-size: 100% var(--border-hairline), 100% var(--page-tint-height);
-  background-position: 0 calc(var(--page-tint-height) - var(--border-hairline)), 0 0;
+  background-size: 100% var(--page-tint-line, var(--border-hairline)), 100% var(--page-tint-height);
+  background-position: 0 calc(var(--page-tint-height) - var(--page-tint-line, var(--border-hairline))), 0 0;
   background-repeat: no-repeat;
   color: var(--color-text);
   transition: var(--transition-theme),
@@ -1087,12 +1087,35 @@ main {
   justify-content: flex-start;
 }
 
-.search:has(input:focus-visible) .search-chip {
-  outline: 2px solid var(--color-accent-strong);
-  outline-offset: -2px;
+/* Rounded borders join the selected tabs to the rule without gradient masks.
+   Clipping at the container's bottom edge keeps the joins from landing a device
+   pixel below the rule at fractional display scales. */
+.task-title-row {
+  clip-path: inset(-1em -100vw 0 -1em); /* wide right inset keeps the input rule's extension under the tag column */
 }
 
-/* Rounded borders join the selected tabs to the rule without gradient masks. */
+.filter-pill-track {
+  clip-path: inset(-1em -1em var(--tab-clip-bottom, 0px) -1em);
+}
+
+.search {
+  clip-path: inset(-1em -1em var(--search-clip-bottom, 0px) -1em);
+}
+
+/* Extend the selected tab's fill a hairline past its box; the clip above trims it, so it only covers the rule at any pixel snapping. */
+:is(.task-position-tab.is-active .task-position-chip,
+    .filter-pill-button.is-active .filter-pill-chip,
+    .search:focus-within .search-chip,
+    .search[data-has-value='true'] .search-chip) {
+  box-shadow: 0 var(--border-hairline) 0 var(--color-bg);
+}
+
+/* Keep the keyboard focus ring uncropped. */
+.task-title-row:has(.task-position-tab:focus-visible),
+.filter-pill-track:has(.filter-pill-button:focus-visible) {
+  clip-path: none;
+}
+
 :is(.task-position-tab.is-active .task-position-chip,
     .filter-pill-button.is-active .filter-pill-chip,
     .search:focus-within .search-chip,

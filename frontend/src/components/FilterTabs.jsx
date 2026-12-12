@@ -36,8 +36,18 @@ export default function FilterTabs({ filter, setFilter, search, onSearchChange }
     if (!track) return undefined
 
     const syncTintHeight = () => {
-      const bottom = track.getBoundingClientRect().bottom + window.scrollY
+      const dpr = window.devicePixelRatio || 1
+      // Borders snap to whole device pixels; match that so the page rule isn't a pixel thicker at fractional scales.
+      const line = Math.max(1, Math.floor(dpr)) / dpr
+      const trackBottom = track.getBoundingClientRect().bottom + window.scrollY
+      const bottom = Math.round(trackBottom * dpr) / dpr
+      // The tab joins are clipped at the same whole-pixel edge the rule ends on, so neither blends into a partial row.
+      root.style.setProperty('--tab-clip-bottom', `${trackBottom - bottom}px`)
+      const search = track.closest('.filter-row')?.querySelector('.search')
+      const searchBottom = search ? search.getBoundingClientRect().bottom + window.scrollY : trackBottom
+      root.style.setProperty('--search-clip-bottom', `${searchBottom - bottom}px`)
       root.style.setProperty('--page-tint-height', `${bottom}px`)
+      root.style.setProperty('--page-tint-line', `${line}px`)
     }
 
     syncTintHeight()
@@ -51,6 +61,9 @@ export default function FilterTabs({ filter, setFilter, search, onSearchChange }
       observer.disconnect()
       window.removeEventListener('resize', syncTintHeight)
       root.style.removeProperty('--page-tint-height')
+      root.style.removeProperty('--page-tint-line')
+      root.style.removeProperty('--tab-clip-bottom')
+      root.style.removeProperty('--search-clip-bottom')
     }
   }, [])
 
