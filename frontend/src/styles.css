@@ -404,7 +404,6 @@ main {
 
 .filter-row {
   --row-opacity: var(--ui-opacity);
-  --row-line: color-mix(in srgb, var(--color-border) calc(var(--row-opacity) * 100%), transparent);
 }
 
 .filter-row:focus-within {
@@ -1019,10 +1018,10 @@ main {
 }
 
 .filter-pill-button.is-active .filter-pill-chip {
-  --tab-corner-color: var(--row-line);
-  border-left: var(--border-hairline) solid var(--row-line);
-  border-right: var(--border-hairline) solid var(--row-line);
-  border-top: var(--border-hairline) solid var(--row-line);
+  --tab-corner-color: var(--ui-line);
+  border-left: var(--border-hairline) solid var(--tab-corner-color);
+  border-right: var(--border-hairline) solid var(--tab-corner-color);
+  border-top: var(--border-hairline) solid var(--tab-corner-color);
   border-bottom: none;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--color-bg);
@@ -1061,7 +1060,7 @@ main {
 }
 
 .search {
-  --filter-active-border: var(--row-line);
+  --filter-active-border: var(--ui-line);
   --filter-hover-bg: var(--color-surface-muted);
   display: flex;
   align-items: flex-start;
