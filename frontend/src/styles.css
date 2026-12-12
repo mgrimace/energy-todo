@@ -1304,6 +1304,10 @@ button.tag-filter-label {
   position: relative;
   transition: color var(--motion-fast), opacity var(--motion-standard);
 }
+button.tag-filter-label {
+  text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: var(--spacing-2xs);
+}
 button.tag-filter-icon::after,
 button.tag-filter-label::after { content: ''; position: absolute; inset: -12px -6px; }
 button.tag-filter-icon:focus-visible,
@@ -1315,6 +1319,7 @@ button.tag-filter-label:focus-visible {
 @media (hover: hover) {
   button.tag-filter-icon:hover,
   button.tag-filter-label:hover { color: var(--color-text); opacity: 1; }
+  button.tag-filter-label:hover { text-decoration: none; }
 }
 
 /* Desktop (>= 900px, mirrored by WIDE_QUERY in TagFilter.jsx): the right-hand side becomes one column
