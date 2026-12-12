@@ -95,7 +95,7 @@
   --size-inline-input-min: 24px;
   --size-tag-pill-min: 20px;
   --size-tag-max-width: 420px;
-  --size-tag-column: 200px; /* desktop tag filter column (see Filter & Search Controls) */
+  --size-tag-column: 184px; /* desktop tag filter column (see Filter & Search Controls) */
 
   --filter-control-height: var(--size-chip-height);
   --control-height: var(--size-control-height);
@@ -1313,12 +1313,12 @@ button.tag-filter-label:focus-visible {
   button.tag-filter-label:hover { color: var(--color-text); opacity: 1; }
 }
 
-/* Desktop (>= 900px, mirrored by WIDE_QUERY in TagFilter.jsx): the tag filter moves out of the
-   header stack into a quiet column on the right. The list shrinks to make room (the container
-   width is unchanged). Below 900px nothing here applies and the row above is used. The column
-   only exists while there are tags, so :has() collapses back to the single column otherwise. */
+/* Desktop (>= 900px, mirrored by WIDE_QUERY in TagFilter.jsx): the right-hand side becomes one column
+   shared by the tag filter, the header controls (in the tab row) and the footer toggles. The list
+   shrinks to make room (the container width is unchanged). Below 900px none of this applies. The
+   column only exists while there are tags, so :has() collapses back to the single column otherwise. */
 @media (min-width: 900px) {
-  main:has(.tag-filter) {
+  .app:has(.tag-filter) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--size-tag-column);
     column-gap: var(--spacing-2xl);
@@ -1326,10 +1326,73 @@ button.tag-filter-label:focus-visible {
     align-items: start;
   }
 
-  main:has(.tag-filter) > .list-controls { display: contents; }
-  main:has(.tag-filter) .list-controls > .filter-row:not(.tag-filter) { grid-column: 1; grid-row: 1; }
-  main:has(.tag-filter) > .task-input { grid-column: 1; grid-row: 2; }
-  main:has(.tag-filter) > .list { grid-column: 1; grid-row: 3; }
+  /* Header: the title keeps the top row; its controls move into the tab row, after Search */
+  .app:has(.tag-filter) > .top-header { display: contents; }
+
+  .app:has(.tag-filter) .top-header h1 {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: start;
+    padding: var(--spacing-sm) 0 var(--spacing-md); /* the header's own padding, now that it is display: contents */
+  }
+
+  .app:has(.tag-filter) .header-actions {
+    --size-tint-slider-width: 4rem; /* three controls have to fit the column */
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    display: flex;
+    justify-content: space-between;
+    gap: 0;
+    /* main spans this grid cell too (and comes later in the DOM), so lift the controls above it or it can
+       swallow their clicks. Uses the dropdown level so the theme menu still layers as before. */
+    position: relative;
+    z-index: var(--z-dropdown);
+    /* Sit on the tab labels' baseline rather than the row's centre: the icons end where the text of
+       "Search" / "Medium" ends (measured with Atkinson Hyperlegible). A visual nudge only, so the row
+       height and the tabs don't move. */
+    top: calc(var(--spacing-sm) / -2);
+  }
+
+  /* main joins the page grid (subgrid) so its tab row and the header controls share one row */
+  .app:has(.tag-filter) > main {
+    grid-column: 1 / -1;
+    grid-row: 2 / span 3;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    gap: var(--spacing-lg) var(--spacing-2xl);
+  }
+
+  .app:has(.tag-filter) .list-controls { display: contents; }
+  .app:has(.tag-filter) .list-controls > .filter-row:not(.tag-filter) { grid-column: 1; grid-row: 1; }
+  .app:has(.tag-filter) .task-input { grid-column: 1; grid-row: 2; }
+  .app:has(.tag-filter) .list { grid-column: 1; grid-row: 3; }
+
+  /* Footer toggles sit at the foot of the column, under a rule like the one under the tag heading */
+  .app:has(.tag-filter) > .app-footer {
+    grid-column: 2;
+    grid-row: 5;
+    margin-top: 0;
+    padding-top: var(--spacing-md);
+    border-top: var(--border-hairline) solid var(--color-border);
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  /* The theme name is hidden here (the column is narrow): palette only. The name stays in the menu and for
+     screen readers (same visually-hidden treatment as the mobile layout). */
+  .theme-selector-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+    white-space: nowrap;
+  }
 
   /* Column starts on the task input's row and stays in view while the list scrolls */
   .tag-filter {
@@ -1404,30 +1467,6 @@ button.tag-filter-label:focus-visible {
   /* Rows are stacked, so the tap-area extension is horizontal only (no overlap between rows) */
   .tag-filter-chip::after,
   .tag-filter-more::after { inset: 0 -6px; }
-
-  /* Unify the right side: header controls and footer toggles take the tag column's width, so their
-     edges line up with the funnel on the left and the counts on the right. */
-  .app:has(.tag-filter) .header-actions,
-  .app:has(.tag-filter) .app-footer {
-    width: var(--size-tag-column);
-    margin-left: auto;
-    justify-content: space-between;
-    gap: 0;
-  }
-
-  /* The column is narrow, so show the palette only. The name stays in the menu and for screen readers
-     (same visually-hidden treatment as the mobile layout). */
-  .theme-selector-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
-    white-space: nowrap;
-  }
 
   /* The search tab is 1/6 of a narrower row; give it room while in use (as the mobile layout does) */
   .search { transition: flex-grow var(--motion-standard); }
