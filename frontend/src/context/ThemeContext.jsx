@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useLayoutEffect, useMemo, useState } from 'react'
 import { themes } from '../themes'
 import { applyTheme } from '../themes/themeManager'
 
@@ -41,7 +41,7 @@ export function ThemeProvider({ children }) {
   const [mode, setMode] = useState(getInitialMode)
   const [themeId, setThemeId] = useState(() => readStoredThemeId() || DEFAULT_THEME_ID)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const selectedTheme = themes.find(theme => theme.id === themeId) || themes[0]
     applyTheme(selectedTheme, mode)
     document.documentElement.classList.toggle('dark', mode === 'dark')

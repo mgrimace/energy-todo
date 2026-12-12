@@ -96,7 +96,7 @@ export default function TaskInput({ onAdd, disabled, syncedEnergy, syncedTag }) 
   }
 
   return (
-    <form className="task-input" data-energy={energy} data-has-title={title.trim() ? 'true' : undefined} onSubmit={submit}>
+    <form className="task-input" data-energy={energy} onSubmit={submit}>
       <span className="task-input-caret" aria-hidden="true">
         <CaretRightIcon size={16} weight="bold" />
       </span>

@@ -158,7 +158,6 @@
   --shadow-color-soft: color-mix(in srgb, black 12%, transparent);
   --shadow-thumb: 0 1px 3px var(--shadow-color);
   --shadow-surface: 0 2px 12px var(--shadow-color-soft);
-  --shadow-tab-active: 0 -1px 4px color-mix(in srgb, black 5%, transparent);
 }
 
 * {
@@ -709,7 +708,6 @@ main {
   min-width: 120px;
   gap: var(--spacing-sm);
   border-bottom: var(--border-hairline) solid var(--color-border);
-  transition: border-color var(--motion-standard);
 }
 
 .task-input .task-title-row:focus-within {
@@ -841,13 +839,13 @@ main {
   padding: 0 var(--spacing-sm);
   border: var(--border-hairline) solid transparent;
   border-bottom-color: transparent;
-  border-radius: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-normal);
   text-transform: lowercase;
   white-space: nowrap;
-  transition: color var(--motion-fast), background-color var(--motion-fast), border-color var(--motion-standard);
+  transition: color var(--motion-fast);
 }
 
 .task-position-icon {
@@ -855,34 +853,29 @@ main {
 }
 
 .task-position-tab:focus-visible .task-position-chip {
-  background: var(--color-surface-muted);
   color: var(--color-text);
 }
 
 @media (hover: hover) {
-  .task-position-tab:hover .task-position-chip {
-    background: var(--color-surface-muted);
+  .task-position-tab:not(:disabled):hover .task-position-chip {
     color: var(--color-text);
   }
 }
 
 .task-position-tab.is-active .task-position-chip {
-  --tab-corner-color: var(--color-border);
-  border-color: var(--tab-corner-color);
+  --tab-line: var(--color-border);
+  border-color: var(--tab-line);
   border-bottom-color: transparent;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--color-bg);
   color: var(--task-energy-accent, var(--color-text));
   font-weight: var(--font-weight-medium);
   margin-bottom: calc(-1 * var(--border-hairline));
   height: calc(var(--size-chip-height) + 2 * var(--border-hairline));
   position: relative;
-  box-shadow: var(--shadow-tab-active);
 }
 
-.task-input[data-has-title='true'] .task-position-tab.is-active .task-position-chip,
 .task-title-row:focus-within .task-position-tab.is-active .task-position-chip {
-  --tab-corner-color: var(--task-energy-accent, var(--color-border));
+  --tab-line: var(--task-energy-accent, var(--color-border));
 }
 
 .task-position-tab:focus-visible {
@@ -972,7 +965,7 @@ main {
 }
 
 .filter-pill-button {
-  --filter-hover-bg: var(--color-surface-muted);
+  --filter-hover-color: var(--color-text);
   flex: 1 1 0;
   min-width: 0;
   min-height: var(--filter-control-height);
@@ -990,9 +983,9 @@ main {
   transition: border-color var(--motion-standard), color var(--motion-standard);
 }
 
-.filter-pill-button[data-filter-tone='low']    { --filter-hover-bg: var(--energy-low-bg); }
-.filter-pill-button[data-filter-tone='medium'] { --filter-hover-bg: var(--energy-medium-bg); }
-.filter-pill-button[data-filter-tone='high']   { --filter-hover-bg: var(--energy-high-bg); }
+.filter-pill-button[data-filter-tone='low']    { --filter-hover-color: var(--energy-low-text); }
+.filter-pill-button[data-filter-tone='medium'] { --filter-hover-color: var(--energy-medium-text); }
+.filter-pill-button[data-filter-tone='high']   { --filter-hover-color: var(--energy-high-text); }
 
 .filter-pill-chip {
   display: inline-flex;
@@ -1002,7 +995,7 @@ main {
   height: var(--size-chip-height);
   padding: 0;
   width: 100%;
-  border-radius: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   border: none;
   border-color: transparent;
   background: transparent;
@@ -1012,16 +1005,13 @@ main {
   white-space: nowrap;
   position: relative;
   z-index: 1;
-  transition: color var(--motion-fast) cubic-bezier(0.22, 1, 0.36, 1),
-              border-color var(--motion-standard) cubic-bezier(0.22, 1, 0.36, 1),
-              background var(--motion-fast) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color var(--motion-fast) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .filter-pill-button.is-active .filter-pill-chip {
-  --tab-corner-color: var(--ui-line);
-  border-left: var(--border-hairline) solid var(--tab-corner-color);
-  border-right: var(--border-hairline) solid var(--tab-corner-color);
-  border-top: var(--border-hairline) solid var(--tab-corner-color);
+  border-left: var(--border-hairline) solid var(--ui-line);
+  border-right: var(--border-hairline) solid var(--ui-line);
+  border-top: var(--border-hairline) solid var(--ui-line);
   border-bottom: none;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--color-bg);
@@ -1032,26 +1022,15 @@ main {
   padding-bottom: calc(2 * var(--border-hairline)); /* balance the top border and divider overlap */
   margin-bottom: calc(-1 * var(--border-hairline)); /* compensates for track's border-bottom */
   height: calc(100% + var(--border-hairline)); /* compensates for track's border-bottom */
-  box-shadow: var(--shadow-tab-active);
 }
 
 .filter-pill-button:focus-visible .filter-pill-chip {
-  background: var(--filter-hover-bg);
   color: var(--color-text);
-}
-
-.filter-pill-button.is-active:focus-visible .filter-pill-chip {
-  --tab-corner-bg: var(--filter-hover-bg);
 }
 
 @media (hover: hover) {
   .filter-pill-button:hover .filter-pill-chip {
-    background: var(--filter-hover-bg);
-    color: var(--color-text);
-  }
-
-  .filter-pill-button.is-active:hover .filter-pill-chip {
-    --tab-corner-bg: var(--filter-hover-bg);
+    color: var(--filter-hover-color);
   }
 }
 
@@ -1060,8 +1039,6 @@ main {
 }
 
 .search {
-  --filter-active-border: var(--ui-line);
-  --filter-hover-bg: var(--color-surface-muted);
   display: flex;
   align-items: flex-start;
   align-self: stretch;
@@ -1085,22 +1062,21 @@ main {
   padding: 0 var(--spacing-sm);
   border: none;
   border-color: transparent;
-  border-radius: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: transparent;
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-normal);
   position: relative;
   z-index: 1;
-  transition: color var(--motion-fast), border-color var(--motion-standard), background var(--motion-fast);
+  transition: color var(--motion-fast);
 }
 
 .search:focus-within .search-chip,
 .search[data-has-value='true'] .search-chip {
-  --tab-corner-color: var(--filter-active-border);
-  border-left: var(--border-hairline) solid var(--filter-active-border);
-  border-right: var(--border-hairline) solid var(--filter-active-border);
-  border-top: var(--border-hairline) solid var(--filter-active-border);
+  border-left: var(--border-hairline) solid var(--ui-line);
+  border-right: var(--border-hairline) solid var(--ui-line);
+  border-top: var(--border-hairline) solid var(--ui-line);
   border-bottom: none;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--color-bg);
@@ -1109,10 +1085,14 @@ main {
   height: calc(var(--size-chip-height) + var(--border-hairline));
   margin-bottom: calc(-1 * var(--border-hairline));
   justify-content: flex-start;
-  box-shadow: var(--shadow-tab-active);
 }
 
-/* Inward curves join the selected tabs to their underlying rules. */
+.search:has(input:focus-visible) .search-chip {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: -2px;
+}
+
+/* Rounded borders join the selected tabs to the rule without gradient masks. */
 :is(.task-position-tab.is-active .task-position-chip,
     .filter-pill-button.is-active .filter-pill-chip,
     .search:focus-within .search-chip,
@@ -1126,6 +1106,9 @@ main {
   bottom: 0;
   width: var(--radius-sm);
   height: var(--radius-sm);
+  border: 0 solid;
+  border-color: var(--tab-line, var(--ui-line));
+  clip-path: inset(0);
   pointer-events: none;
 }
 
@@ -1139,10 +1122,10 @@ main {
     .search:focus-within .search-chip,
     .search[data-has-value='true'] .search-chip)::before {
   right: 100%;
-  background: radial-gradient(circle var(--radius-sm) at left top,
-    transparent calc(100% - var(--border-hairline)),
-    var(--tab-corner-color) calc(100% - var(--border-hairline)) 100%,
-    var(--tab-corner-bg, var(--color-bg)) 100%);
+  border-right-width: var(--border-hairline);
+  border-bottom-width: var(--border-hairline);
+  border-bottom-right-radius: var(--radius-sm);
+  box-shadow: calc(var(--radius-sm) / 2) calc(var(--radius-sm) / 2) 0 var(--border-hairline) var(--color-bg);
 }
 
 :is(.task-position-tab.is-active .task-position-chip,
@@ -1150,18 +1133,10 @@ main {
     .search:focus-within .search-chip,
     .search[data-has-value='true'] .search-chip)::after {
   left: 100%;
-  background: radial-gradient(circle var(--radius-sm) at right top,
-    transparent calc(100% - var(--border-hairline)),
-    var(--tab-corner-color) calc(100% - var(--border-hairline)) 100%,
-    var(--tab-corner-bg, var(--color-bg)) 100%);
-}
-
-@media (hover: hover) {
-  .search:hover .search-chip {
-    --tab-corner-bg: var(--filter-hover-bg);
-    background: var(--filter-hover-bg);
-    color: var(--color-text);
-  }
+  border-left-width: var(--border-hairline);
+  border-bottom-width: var(--border-hairline);
+  border-bottom-left-radius: var(--radius-sm);
+  box-shadow: calc(var(--radius-sm) / -2) calc(var(--radius-sm) / 2) 0 var(--border-hairline) var(--color-bg);
 }
 
 .search-icon {
@@ -1229,12 +1204,13 @@ main {
 }
 
 @media (hover: hover) {
-  .search:hover input::placeholder {
+  .search:not(:focus-within):not([data-has-value='true']):hover input::placeholder {
     color: var(--color-text);
   }
 
-  .search:focus-within:hover input::placeholder {
-    color: var(--text-dim);
+  .search:hover :is(.search-icon, .search-prefix) {
+    color: var(--color-text);
+    opacity: 1;
   }
 }
 
