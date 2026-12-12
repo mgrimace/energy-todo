@@ -1030,6 +1030,7 @@ main {
   font-weight: var(--font-weight-medium);
   position: relative;
   z-index: 2;
+  padding-bottom: calc(2 * var(--border-hairline)); /* balance the top border and divider overlap */
   margin-bottom: calc(-1 * var(--border-hairline)); /* compensates for track's border-bottom */
   height: calc(100% + var(--border-hairline)); /* compensates for track's border-bottom */
   box-shadow: var(--shadow-tab-active);
