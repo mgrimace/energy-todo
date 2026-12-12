@@ -137,6 +137,7 @@ export default function FilterTabs({ filter, setFilter, search, onSearchChange }
         <label className="search" htmlFor="task-search" data-has-value={search ? 'true' : undefined}>
           <span className="search-chip">
             <MagnifyingGlassIcon className="search-icon" weight="regular" aria-hidden="true" />
+            <span className="search-prefix" aria-hidden="true">/</span>
             <input
               ref={searchInputRef}
               id="task-search"

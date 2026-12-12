@@ -868,21 +868,22 @@ main {
 }
 
 .task-position-tab.is-active .task-position-chip {
-  border-color: var(--color-border);
+  --tab-corner-color: var(--color-border);
+  border-color: var(--tab-corner-color);
   border-bottom-color: transparent;
-  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--color-bg);
   color: var(--task-energy-accent, var(--color-text));
   font-weight: var(--font-weight-medium);
   margin-bottom: calc(-1 * var(--border-hairline));
   height: calc(var(--size-chip-height) + 2 * var(--border-hairline));
+  position: relative;
   box-shadow: var(--shadow-tab-active);
 }
 
 .task-input[data-has-title='true'] .task-position-tab.is-active .task-position-chip,
 .task-title-row:focus-within .task-position-tab.is-active .task-position-chip {
-  border-color: var(--task-energy-accent, var(--color-border));
-  border-bottom-color: transparent;
+  --tab-corner-color: var(--task-energy-accent, var(--color-border));
 }
 
 .task-position-tab:focus-visible {
@@ -958,6 +959,7 @@ main {
   gap: var(--spacing-2xs);
   width: 100%;
   overflow-x: clip;
+  overflow-clip-margin: var(--radius-sm);
   scroll-snap-type: x proximity;
   position: relative;
   border-bottom: var(--border-hairline) solid transparent; /* the page edge supplies the visible rule */
@@ -1017,11 +1019,12 @@ main {
 }
 
 .filter-pill-button.is-active .filter-pill-chip {
+  --tab-corner-color: var(--row-line);
   border-left: var(--border-hairline) solid var(--row-line);
   border-right: var(--border-hairline) solid var(--row-line);
   border-top: var(--border-hairline) solid var(--row-line);
   border-bottom: none;
-  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--color-bg);
   color: var(--color-text);
   font-weight: var(--font-weight-medium);
@@ -1037,10 +1040,18 @@ main {
   color: var(--color-text);
 }
 
+.filter-pill-button.is-active:focus-visible .filter-pill-chip {
+  --tab-corner-bg: var(--filter-hover-bg);
+}
+
 @media (hover: hover) {
   .filter-pill-button:hover .filter-pill-chip {
     background: var(--filter-hover-bg);
     color: var(--color-text);
+  }
+
+  .filter-pill-button.is-active:hover .filter-pill-chip {
+    --tab-corner-bg: var(--filter-hover-bg);
   }
 }
 
@@ -1086,11 +1097,12 @@ main {
 
 .search:focus-within .search-chip,
 .search[data-has-value='true'] .search-chip {
+  --tab-corner-color: var(--filter-active-border);
   border-left: var(--border-hairline) solid var(--filter-active-border);
   border-right: var(--border-hairline) solid var(--filter-active-border);
   border-top: var(--border-hairline) solid var(--filter-active-border);
   border-bottom: none;
-  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--color-bg);
   color: var(--color-text);
   z-index: 2;
@@ -1100,8 +1112,53 @@ main {
   box-shadow: var(--shadow-tab-active);
 }
 
+/* Inward curves join the selected tabs to their underlying rules. */
+:is(.task-position-tab.is-active .task-position-chip,
+    .filter-pill-button.is-active .filter-pill-chip,
+    .search:focus-within .search-chip,
+    .search[data-has-value='true'] .search-chip)::before,
+:is(.task-position-tab.is-active .task-position-chip,
+    .filter-pill-button.is-active .filter-pill-chip,
+    .search:focus-within .search-chip,
+    .search[data-has-value='true'] .search-chip)::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: var(--radius-sm);
+  height: var(--radius-sm);
+  pointer-events: none;
+}
+
+.task-position-tab.is-active .task-position-chip::before,
+.task-position-tab.is-active .task-position-chip::after {
+  bottom: calc(-1 * var(--border-hairline));
+}
+
+:is(.task-position-tab.is-active .task-position-chip,
+    .filter-pill-button.is-active .filter-pill-chip,
+    .search:focus-within .search-chip,
+    .search[data-has-value='true'] .search-chip)::before {
+  right: 100%;
+  background: radial-gradient(circle var(--radius-sm) at left top,
+    transparent calc(100% - var(--border-hairline)),
+    var(--tab-corner-color) calc(100% - var(--border-hairline)) 100%,
+    var(--tab-corner-bg, var(--color-bg)) 100%);
+}
+
+:is(.task-position-tab.is-active .task-position-chip,
+    .filter-pill-button.is-active .filter-pill-chip,
+    .search:focus-within .search-chip,
+    .search[data-has-value='true'] .search-chip)::after {
+  left: 100%;
+  background: radial-gradient(circle var(--radius-sm) at right top,
+    transparent calc(100% - var(--border-hairline)),
+    var(--tab-corner-color) calc(100% - var(--border-hairline)) 100%,
+    var(--tab-corner-bg, var(--color-bg)) 100%);
+}
+
 @media (hover: hover) {
   .search:hover .search-chip {
+    --tab-corner-bg: var(--filter-hover-bg);
     background: var(--filter-hover-bg);
     color: var(--color-text);
   }
@@ -1149,10 +1206,13 @@ main {
   display: none;
 }
 
-.search:focus-within .search-chip::before,
-.search[data-has-value='true'] .search-chip::before {
-  content: '/';
-  content: '/' / '';
+.search-prefix {
+  display: none;
+}
+
+.search:focus-within .search-prefix,
+.search[data-has-value='true'] .search-prefix {
+  display: inline;
   flex: 0 0 auto;
   color: var(--color-text-muted);
   opacity: calc(var(--opacity-faded) * var(--row-opacity, 1));
