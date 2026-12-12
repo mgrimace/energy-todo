@@ -14,10 +14,7 @@ export default function FilterTabs({ filter, setFilter, search, onSearchChange }
   const tabRefs = React.useRef([])
   const searchInputRef = React.useRef(null)
   const trackRef = React.useRef(null)
-  const selectedIndex = React.useMemo(
-    () => Math.max(0, TAB_CONFIG.findIndex(tab => tab.key === filter)),
-    [filter]
-  )
+  const selectedIndex = Math.max(0, TAB_CONFIG.findIndex(tab => tab.key === filter))
   const [focusIndex, setFocusIndex] = React.useState(selectedIndex)
   const activeTab = TAB_CONFIG[selectedIndex]
 
@@ -40,7 +37,7 @@ export default function FilterTabs({ filter, setFilter, search, onSearchChange }
 
     const syncTintHeight = () => {
       const bottom = track.getBoundingClientRect().bottom + window.scrollY
-      root.style.setProperty('--page-tint-height', `${Math.round(bottom)}px`)
+      root.style.setProperty('--page-tint-height', `${bottom}px`)
     }
 
     syncTintHeight()
@@ -140,6 +137,7 @@ export default function FilterTabs({ filter, setFilter, search, onSearchChange }
         <label className="search" htmlFor="task-search" data-has-value={search ? 'true' : undefined}>
           <span className="search-chip">
             <MagnifyingGlassIcon className="search-icon" weight="regular" aria-hidden="true" />
+            <span className="search-prefix" aria-hidden="true">/</span>
             <input
               ref={searchInputRef}
               id="task-search"

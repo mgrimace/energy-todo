@@ -75,6 +75,7 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
   --line-height-base: 1.3;
+  --line-height-task: 1.4;
 
   /* ========== BORDER & RADIUS SYSTEM ========== */
   --radius-xs: 2px;
@@ -95,6 +96,7 @@
   --size-inline-input-min: 24px;
   --size-tag-pill-min: 20px;
   --size-tag-max-width: 420px;
+  --size-tag-column: 184px; /* desktop tag filter column (see Filter & Search Controls) */
 
   --filter-control-height: var(--size-chip-height);
   --control-height: var(--size-control-height);
@@ -149,6 +151,7 @@
   /* ========== INTERFACE DIM ========== */
   --ui-dim-floor: 0.45;
   --ui-opacity: calc(1 - var(--ui-dim) * (1 - var(--ui-dim-floor)));
+  --ui-line: color-mix(in srgb, var(--color-border) calc(var(--ui-opacity) * 100%), transparent);
 
   /* ========== SHADOWS ========== */
   --shadow-color: color-mix(in srgb, black 20%, transparent);
@@ -187,7 +190,7 @@ body {
   --page-tint-start: var(--tint-from);
   --page-tint-mid: var(--tint-via);
   --page-tint-end: var(--tint-to);
-  --page-tint-edge: color-mix(in srgb, var(--color-border) calc((1 - var(--ui-dim)) * 100%), transparent);
+  --page-tint-edge: var(--ui-line);
 }
 
 :root[data-energy-filter='low']    { --tint-from: var(--tint-low);    --tint-via: var(--tint-low);    --tint-to: var(--tint-low); }
@@ -420,11 +423,15 @@ main {
   transition: opacity var(--motion-standard);
 }
 
+.list-area {
+  order: 3;
+  min-width: 0;
+}
+
 .list {
   display: flex;
   flex-direction: column;
   gap: 0;
-  order: 3;
 }
 
 .list > * + * {
@@ -507,6 +514,21 @@ main {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   margin-left: var(--spacing-xs);
+}
+
+/* Keep the theme name available to screen readers where the controls are compact. */
+@media (max-width: 599px), (min-width: 900px) {
+  .theme-selector-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+    white-space: nowrap;
+  }
 }
 
 .theme-selector-caret {
@@ -666,7 +688,7 @@ main {
   color: var(--task-energy-accent, var(--color-text-muted));
   cursor: pointer;
   transition: background-color var(--motion-fast);
-  line-height: 1.4; /* intentional one-off: no --line-height token at 1.4 */
+  line-height: var(--line-height-task);
   text-transform: lowercase;
   text-decoration: underline;
   text-decoration-style: dotted;
@@ -704,7 +726,7 @@ main {
   color: var(--color-text);
   padding: var(--spacing-xs) 0;
   height: auto;
-  line-height: 1.4; /* intentional one-off: no --line-height token at 1.4 */
+  line-height: var(--line-height-task);
 }
 
 #task-title::placeholder {
@@ -739,7 +761,7 @@ main {
   cursor: pointer;
   border-radius: 0;
   font-size: var(--font-size-input);
-  line-height: 1.4; /* intentional one-off: no --line-height token at 1.4 */
+  line-height: var(--line-height-task);
   position: relative;
 }
 
@@ -846,21 +868,22 @@ main {
 }
 
 .task-position-tab.is-active .task-position-chip {
-  border-color: var(--color-border);
+  --tab-corner-color: var(--color-border);
+  border-color: var(--tab-corner-color);
   border-bottom-color: transparent;
-  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--color-bg);
   color: var(--task-energy-accent, var(--color-text));
   font-weight: var(--font-weight-medium);
   margin-bottom: calc(-1 * var(--border-hairline));
-  height: calc(var(--size-chip-height) + var(--border-hairline));
+  height: calc(var(--size-chip-height) + 2 * var(--border-hairline));
+  position: relative;
   box-shadow: var(--shadow-tab-active);
 }
 
 .task-input[data-has-title='true'] .task-position-tab.is-active .task-position-chip,
 .task-title-row:focus-within .task-position-tab.is-active .task-position-chip {
-  border-color: var(--task-energy-accent, var(--color-border));
-  border-bottom-color: transparent;
+  --tab-corner-color: var(--task-energy-accent, var(--color-border));
 }
 
 .task-position-tab:focus-visible {
@@ -936,9 +959,10 @@ main {
   gap: var(--spacing-2xs);
   width: 100%;
   overflow-x: clip;
+  overflow-clip-margin: var(--radius-sm);
   scroll-snap-type: x proximity;
   position: relative;
-  border-bottom: var(--border-hairline) solid var(--row-line);
+  border-bottom: var(--border-hairline) solid transparent; /* the page edge supplies the visible rule */
   margin-left: 0;
   padding-left: 0;
   padding-right: 0;
@@ -949,7 +973,6 @@ main {
 }
 
 .filter-pill-button {
-  --filter-active-border: var(--color-border);
   --filter-hover-bg: var(--color-surface-muted);
   flex: 1 1 0;
   min-width: 0;
@@ -968,9 +991,9 @@ main {
   transition: border-color var(--motion-standard), color var(--motion-standard);
 }
 
-.filter-pill-button[data-filter-tone='low']    { --filter-active-border: var(--energy-low-accent);    --filter-hover-bg: var(--energy-low-bg); }
-.filter-pill-button[data-filter-tone='medium'] { --filter-active-border: var(--energy-medium-accent); --filter-hover-bg: var(--energy-medium-bg); }
-.filter-pill-button[data-filter-tone='high']   { --filter-active-border: var(--energy-high-accent);   --filter-hover-bg: var(--energy-high-bg); }
+.filter-pill-button[data-filter-tone='low']    { --filter-hover-bg: var(--energy-low-bg); }
+.filter-pill-button[data-filter-tone='medium'] { --filter-hover-bg: var(--energy-medium-bg); }
+.filter-pill-button[data-filter-tone='high']   { --filter-hover-bg: var(--energy-high-bg); }
 
 .filter-pill-chip {
   display: inline-flex;
@@ -996,16 +1019,18 @@ main {
 }
 
 .filter-pill-button.is-active .filter-pill-chip {
+  --tab-corner-color: var(--row-line);
   border-left: var(--border-hairline) solid var(--row-line);
   border-right: var(--border-hairline) solid var(--row-line);
   border-top: var(--border-hairline) solid var(--row-line);
   border-bottom: none;
-  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--color-bg);
   color: var(--color-text);
   font-weight: var(--font-weight-medium);
   position: relative;
   z-index: 2;
+  padding-bottom: calc(2 * var(--border-hairline)); /* balance the top border and divider overlap */
   margin-bottom: calc(-1 * var(--border-hairline)); /* compensates for track's border-bottom */
   height: calc(100% + var(--border-hairline)); /* compensates for track's border-bottom */
   box-shadow: var(--shadow-tab-active);
@@ -1016,10 +1041,18 @@ main {
   color: var(--color-text);
 }
 
+.filter-pill-button.is-active:focus-visible .filter-pill-chip {
+  --tab-corner-bg: var(--filter-hover-bg);
+}
+
 @media (hover: hover) {
   .filter-pill-button:hover .filter-pill-chip {
     background: var(--filter-hover-bg);
     color: var(--color-text);
+  }
+
+  .filter-pill-button.is-active:hover .filter-pill-chip {
+    --tab-corner-bg: var(--filter-hover-bg);
   }
 }
 
@@ -1065,11 +1098,12 @@ main {
 
 .search:focus-within .search-chip,
 .search[data-has-value='true'] .search-chip {
+  --tab-corner-color: var(--filter-active-border);
   border-left: var(--border-hairline) solid var(--filter-active-border);
   border-right: var(--border-hairline) solid var(--filter-active-border);
   border-top: var(--border-hairline) solid var(--filter-active-border);
   border-bottom: none;
-  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--color-bg);
   color: var(--color-text);
   z-index: 2;
@@ -1079,8 +1113,53 @@ main {
   box-shadow: var(--shadow-tab-active);
 }
 
+/* Inward curves join the selected tabs to their underlying rules. */
+:is(.task-position-tab.is-active .task-position-chip,
+    .filter-pill-button.is-active .filter-pill-chip,
+    .search:focus-within .search-chip,
+    .search[data-has-value='true'] .search-chip)::before,
+:is(.task-position-tab.is-active .task-position-chip,
+    .filter-pill-button.is-active .filter-pill-chip,
+    .search:focus-within .search-chip,
+    .search[data-has-value='true'] .search-chip)::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: var(--radius-sm);
+  height: var(--radius-sm);
+  pointer-events: none;
+}
+
+.task-position-tab.is-active .task-position-chip::before,
+.task-position-tab.is-active .task-position-chip::after {
+  bottom: calc(-1 * var(--border-hairline));
+}
+
+:is(.task-position-tab.is-active .task-position-chip,
+    .filter-pill-button.is-active .filter-pill-chip,
+    .search:focus-within .search-chip,
+    .search[data-has-value='true'] .search-chip)::before {
+  right: 100%;
+  background: radial-gradient(circle var(--radius-sm) at left top,
+    transparent calc(100% - var(--border-hairline)),
+    var(--tab-corner-color) calc(100% - var(--border-hairline)) 100%,
+    var(--tab-corner-bg, var(--color-bg)) 100%);
+}
+
+:is(.task-position-tab.is-active .task-position-chip,
+    .filter-pill-button.is-active .filter-pill-chip,
+    .search:focus-within .search-chip,
+    .search[data-has-value='true'] .search-chip)::after {
+  left: 100%;
+  background: radial-gradient(circle var(--radius-sm) at right top,
+    transparent calc(100% - var(--border-hairline)),
+    var(--tab-corner-color) calc(100% - var(--border-hairline)) 100%,
+    var(--tab-corner-bg, var(--color-bg)) 100%);
+}
+
 @media (hover: hover) {
   .search:hover .search-chip {
+    --tab-corner-bg: var(--filter-hover-bg);
     background: var(--filter-hover-bg);
     color: var(--color-text);
   }
@@ -1128,10 +1207,13 @@ main {
   display: none;
 }
 
-.search:focus-within .search-chip::before,
-.search[data-has-value='true'] .search-chip::before {
-  content: '/';
-  content: '/' / '';
+.search-prefix {
+  display: none;
+}
+
+.search:focus-within .search-prefix,
+.search[data-has-value='true'] .search-prefix {
+  display: inline;
   flex: 0 0 auto;
   color: var(--color-text-muted);
   opacity: calc(var(--opacity-faded) * var(--row-opacity, 1));
@@ -1299,6 +1381,10 @@ button.tag-filter-label {
   position: relative;
   transition: color var(--motion-fast), opacity var(--motion-standard);
 }
+button.tag-filter-label {
+  text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: var(--spacing-2xs);
+}
 button.tag-filter-icon::after,
 button.tag-filter-label::after { content: ''; position: absolute; inset: -12px -6px; }
 button.tag-filter-icon:focus-visible,
@@ -1310,6 +1396,162 @@ button.tag-filter-label:focus-visible {
 @media (hover: hover) {
   button.tag-filter-icon:hover,
   button.tag-filter-label:hover { color: var(--color-text); opacity: 1; }
+  button.tag-filter-label:hover { text-decoration: none; }
+}
+
+/* Desktop (>= 900px, mirrored by WIDE_QUERY in TagFilter.jsx): the right-hand side becomes one column
+   shared by the tag filter and the header controls (in the tab row). The list
+   shrinks to make room (the container width is unchanged). Below 900px none of this applies. The
+   column only exists while there are tags, so :has() collapses back to the single column otherwise. */
+@media (min-width: 900px) {
+  .app:has(.tag-filter) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--size-tag-column);
+    /* A long tag column grows the list row, not the task-entry row. */
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: var(--spacing-2xl);
+    row-gap: var(--spacing-lg);
+    align-items: start;
+  }
+
+  /* Header: the title keeps the top row; its controls move into the tab row, after Search */
+  .app:has(.tag-filter) > .top-header { display: contents; }
+
+  .app:has(.tag-filter) .top-header h1 {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: start;
+    padding: var(--spacing-sm) 0 var(--spacing-md); /* the header's own padding, now that it is display: contents */
+  }
+
+  .app:has(.tag-filter) .header-actions {
+    --size-tint-slider-width: 4rem; /* three controls have to fit the column */
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    display: flex;
+    justify-content: space-between;
+    gap: 0;
+    /* main spans this grid cell too (and comes later in the DOM), so lift the controls above it or it can
+       swallow their clicks. Uses the dropdown level so the theme menu still layers as before. */
+    position: relative;
+    z-index: var(--z-dropdown);
+    /* Sit on the tab labels' baseline rather than the row's centre: the icons end where the text of
+       "Search" / "Medium" ends (measured with Atkinson Hyperlegible). A visual nudge only, so the row
+       height and the tabs don't move. */
+    top: calc(var(--spacing-sm) / -2);
+  }
+
+  /* main shares the page grid so its tab row and the header controls stay aligned. */
+  .app:has(.tag-filter) > main {
+    grid-column: 1 / -1;
+    grid-row: 2 / span 3;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    gap: var(--spacing-lg) var(--spacing-2xl);
+  }
+
+  .app:has(.tag-filter) .list-controls { display: contents; }
+  .app:has(.tag-filter) .list-controls > .filter-row:not(.tag-filter) { grid-column: 1; grid-row: 1; }
+  .app:has(.tag-filter) .task-input { grid-column: 1; grid-row: 2; align-self: start; }
+  .app:has(.tag-filter) .list-area { grid-column: 1; grid-row: 3; }
+
+  .app:has(.tag-filter) .task-title-row {
+    position: relative;
+  }
+
+  /* Carry the input rule through the column gap and over the tag rule, including its focus color. */
+  .app:has(.tag-filter) .task-title-row::after {
+    content: '';
+    position: absolute;
+    left: 100%;
+    bottom: calc(-1 * var(--border-hairline));
+    width: calc(var(--spacing-2xl) + var(--size-tag-column));
+    border-bottom: inherit;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Column starts on the task input's row and stays in view while the list scrolls */
+  .tag-filter {
+    --tag-header-height: calc(var(--line-height-task) * var(--font-size-input) + 2 * var(--spacing-xs));
+    --tag-subdued: color-mix(in srgb, var(--color-text-muted) 70%, transparent); /* ~4.8:1; --text-dim is ~3:1 */
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    align-items: center;
+    align-self: start;
+    justify-content: stretch;
+    gap: 0 var(--spacing-sm); /* .filter-row sets a row gap too; the header rule must sit flush */
+    margin-top: 0;
+    position: sticky;
+    top: var(--spacing-lg);
+  }
+
+  /* Funnel and label share the header row (they sit in different parents in the DOM) */
+  .tag-filter-main { display: contents; }
+
+  .tag-filter-icon {
+    grid-column: 1;
+    grid-row: 1;
+    height: var(--tag-header-height);
+    color: var(--tag-subdued);
+  }
+
+  .tag-filter-label {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+    height: var(--tag-header-height);
+    font-size: var(--font-size-sm);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--tag-subdued);
+  }
+
+  /* One tag per row: name left, count right, so counts line up in a column */
+  .tag-filter-list {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: var(--spacing-2xs);
+    padding-top: var(--spacing-md);
+    border-top: var(--border-hairline) solid var(--color-border);
+  }
+
+  .tag-filter-chip {
+    justify-content: space-between;
+    min-height: var(--size-chip-height);
+    font-size: var(--font-size-sm);
+  }
+
+  .tag-filter-more {
+    justify-content: flex-start;
+    min-height: var(--size-chip-height);
+    font-size: var(--font-size-sm);
+    color: var(--tag-subdued);
+  }
+
+  .tag-filter-count {
+    font-size: var(--font-size-sm);
+    color: var(--tag-subdued);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Rows are stacked, so the tap-area extension is horizontal only (no overlap between rows) */
+  .tag-filter-chip::after,
+  .tag-filter-more::after { inset: 0 -6px; }
+
+  /* The search tab is 1/6 of a narrower row; give it room while in use (as the mobile layout does) */
+  .search { transition: flex-grow var(--motion-standard); }
+  .filter-row:has(.search:focus-within) .search,
+  .filter-row:has(.search[data-has-value='true']) .search { flex-grow: 3; }
 }
 
 /* ================= Todo List ================ */
@@ -1761,7 +2003,8 @@ button.energy-badge:focus-visible {
   font-size: var(--font-size-xs);
 }
 
-.tint-toggles {
+.tint-toggles,
+.theme-mode {
   display: inline-flex;
   align-items: center;
 }
@@ -1769,15 +2012,16 @@ button.energy-badge:focus-visible {
 .tint-toggles .icon-toggle {
   min-width: 0;
   padding: 0 var(--spacing-sm);
+  position: relative;
 }
 
-.tint-toggles::after {
+.tint-toggles .icon-toggle[aria-pressed='false']::after {
   content: '';
-  align-self: center;
-  width: var(--border-hairline);
-  height: var(--size-icon-ui-sm);
-  margin-left: var(--spacing-md);
-  background: var(--color-border-strong);
+  position: absolute;
+  width: var(--size-icon-sm);
+  height: var(--border-hairline);
+  background: currentColor;
+  transform: rotate(-45deg);
 }
 
 .icon-toggle {
@@ -1922,16 +2166,9 @@ button.energy-badge:focus-visible {
 }
 
 @media (max-width: 599px) {
-  .theme-selector-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
-    white-space: nowrap;
+  .app-footer {
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-sm);
   }
 
   .task-input {
@@ -2105,12 +2342,25 @@ button.energy-badge:focus-visible {
     height: var(--size-tap-target);
   }
 
+  .tint-toggles .icon-toggle,
+  .theme-mode .theme-toggle {
+    min-width: var(--size-tap-target);
+    min-height: var(--size-tap-target);
+  }
+
   .tint-slider-field {
     --size-tint-slider-thumb: var(--size-tint-slider-thumb-touch);
   }
 
   .tint-slider {
     height: var(--size-tap-target);
+  }
+}
+
+@media (max-width: 599px) and (pointer: coarse) {
+  .tint-toggles .icon-toggle,
+  .theme-mode .theme-toggle {
+    min-width: var(--size-chip-height);
   }
 }
 
