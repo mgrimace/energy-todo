@@ -192,6 +192,16 @@ body {
   --page-tint-edge: var(--ui-line);
 }
 
+/* Classic (space-taking) scrollbars shrink the page, so the centred column used to jump sideways by half the
+   scrollbar's width whenever a tab's list was long enough to scroll (All) and then wasn't (Low, Medium, High,
+   Done). While the scrollbar is present, pad the left by its width so the column always stays centred on the
+   full window. The body keeps its full width, so the tint band is not cut short (scrollbar-gutter would leave
+   an untinted strip). The padding is 0 with overlay scrollbars and when there is no scrollbar. Narrower
+   windows use the fluid layout, where nothing is centred, so they are left alone. */
+@media (min-width: 960px) {
+  body { padding-left: calc(100vw - 100%); }
+}
+
 :root[data-energy-filter='low']    { --tint-from: var(--tint-low);    --tint-via: var(--tint-low);    --tint-to: var(--tint-low); }
 :root[data-energy-filter='medium'] { --tint-from: var(--tint-medium); --tint-via: var(--tint-medium); --tint-to: var(--tint-medium); }
 :root[data-energy-filter='high']   { --tint-from: var(--tint-high);   --tint-via: var(--tint-high);   --tint-to: var(--tint-high); }
