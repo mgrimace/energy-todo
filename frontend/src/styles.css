@@ -1954,20 +1954,37 @@ button.cmd-tag-token:focus-visible {
   opacity: var(--opacity-muted);
 }
 
-/* Collapse caret: revealed like the drag handle, but stays visible while collapsed. */
+/* Subtask rail: its own column between the checkbox and the text. Caret on top, progress circle below. */
+.card-left.has-rail {
+  grid-template-columns: var(--size-checkbox) auto minmax(0, 1fr);
+}
+
+@media (pointer: coarse) {
+  .card-left.has-rail {
+    grid-template-columns: auto minmax(0, 1fr); /* the checkbox is hidden on touch */
+  }
+}
+
+.subtask-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+  color: var(--color-text-muted);
+}
+
 .subtask-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 auto;
   width: var(--size-icon-md);
   height: var(--size-icon-md);
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--color-text-muted);
+  color: inherit;
   cursor: pointer;
-  opacity: 0;
+  opacity: var(--opacity-faded);
   position: relative;
   transition: opacity var(--motion-fast);
 }
@@ -1975,7 +1992,11 @@ button.cmd-tag-token:focus-visible {
 .subtask-toggle::after {
   content: '';
   position: absolute;
-  inset: -8px -4px;
+  inset: -8px;
+}
+
+.subtask-toggle:hover {
+  opacity: 1;
 }
 
 .subtask-toggle svg {
@@ -1985,29 +2006,6 @@ button.cmd-tag-token:focus-visible {
 
 .subtask-toggle[aria-expanded='false'] svg {
   transform: rotate(0deg);
-}
-
-.card:focus-within .subtask-toggle,
-.subtask-toggle[aria-expanded='false'] {
-  opacity: var(--opacity-faded);
-}
-
-@media (hover: hover) {
-  .card:hover .subtask-toggle {
-    opacity: var(--opacity-faded);
-  }
-
-  .card .subtask-toggle:hover {
-    opacity: 1;
-  }
-}
-
-@media (pointer: coarse) {
-  .subtask-toggle {
-    width: var(--size-chip-height);
-    height: var(--size-tap-target);
-    opacity: var(--opacity-faded);
-  }
 }
 
 /* Collapsed: thin card edges on the page background, tucked under the parent. */
@@ -2037,7 +2035,8 @@ button.cmd-tag-token:focus-visible {
   pointer-events: none;
 }
 
-/* Like a stack of paper: widest first, each one narrower, the last resting on the next task's line. */
+/* Like a stack of paper: widest first, each one narrower. Same card colour and shading as the first,
+   so it reads as another card, not a gap (the next task's upward shadow adds the depth). */
 .subtask-stack span + span {
   height: var(--spacing-xs);
   margin: 0 var(--spacing-md);

@@ -269,7 +269,7 @@ export default function TodoCard({ todo, onToggle, onDelete, onEditTitle, onEdit
         ref={cardRef}
         aria-label={`${todo.completed ? 'Completed: ' : ''}${todo.title}${parentTitle ? `, subtask of ${parentTitle}` : ''}`}
       >
-      <div className="card-left">
+      <div className={`card-left ${onToggleCollapse || ProgressIcon ? 'has-rail' : ''}`}>
         <button
           type="button"
           className="checkbox"
@@ -279,6 +279,27 @@ export default function TodoCard({ todo, onToggle, onDelete, onEditTitle, onEdit
         >
           {todo.completed ? '✓' : ''}
         </button>
+        {onToggleCollapse || ProgressIcon ? (
+          <div className="subtask-rail">
+            {onToggleCollapse ? (
+              <button
+                type="button"
+                className="subtask-toggle"
+                onClick={onToggleCollapse}
+                aria-expanded={!collapsed}
+                aria-label={`${collapsed ? 'Show' : 'Hide'} subtasks of ${todo.title}`}
+                title={collapsed ? 'Show subtasks' : 'Hide subtasks'}
+              >
+                <CaretRightIcon size={14} aria-hidden="true" />
+              </button>
+            ) : null}
+            {ProgressIcon ? (
+              <span className="subtask-progress" role="img" aria-label={progressLabel} title={progressLabel}>
+                <ProgressIcon size={14} aria-hidden="true" />
+              </span>
+            ) : null}
+          </div>
+        ) : null}
         <div className="card-body">
           {isEditing ? (
             <input
@@ -317,11 +338,6 @@ export default function TodoCard({ todo, onToggle, onDelete, onEditTitle, onEdit
               variant="list"
               onClick={toggleEnergy}
             />
-            {ProgressIcon ? (
-              <span className="subtask-progress" role="img" aria-label={progressLabel} title={progressLabel}>
-                <ProgressIcon size={14} aria-hidden="true" />
-              </span>
-            ) : null}
             <div className="card-tags" aria-label="Task tags">
               {tags.map(tag => (
                 <button
@@ -344,18 +360,6 @@ export default function TodoCard({ todo, onToggle, onDelete, onEditTitle, onEdit
           </div>
         </div>
       </div>
-      {onToggleCollapse ? (
-        <button
-          type="button"
-          className="subtask-toggle"
-          onClick={onToggleCollapse}
-          aria-expanded={!collapsed}
-          aria-label={`${collapsed ? 'Show' : 'Hide'} subtasks of ${todo.title}`}
-          title={collapsed ? 'Show subtasks' : 'Hide subtasks'}
-        >
-          <CaretRightIcon size={14} aria-hidden="true" />
-        </button>
-      ) : null}
       {canMove ? (
         <div className="card-move">
           <button
