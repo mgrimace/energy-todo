@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import EnergyBadge from './EnergyBadge'
-import { ArrowElbowDownRightIcon, CircleDashedIcon, CircleHalfIcon, CircleIcon, CaretDoubleDownIcon, CaretDoubleUpIcon, CheckIcon, SquareIcon, DotsSixVerticalIcon } from '@phosphor-icons/react'
+import { ArrowElbowDownRightIcon, CircleDashedIcon, CircleHalfIcon, CircleIcon, CaretRightIcon, CaretDoubleDownIcon, CaretDoubleUpIcon, CheckIcon, SquareIcon, DotsSixVerticalIcon } from '@phosphor-icons/react'
 
 const SWIPE_THRESHOLD = 80
 const SWIPE_EASING = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
 
-export default function TodoCard({ todo, onToggle, onDelete, onEditTitle, onEditTags, onToggleEnergy, dragHandleProps, isDraggingOverlay, onMoveToTop, onMoveToBottom, isFirst, isLast, nested, parentTitle, progress, onNestKey }) {
+export default function TodoCard({ todo, onToggle, onDelete, onEditTitle, onEditTags, onToggleEnergy, dragHandleProps, isDraggingOverlay, onMoveToTop, onMoveToBottom, isFirst, isLast, nested, parentTitle, progress, onNestKey, collapsed, onToggleCollapse }) {
   const tags = Array.isArray(todo.tags) ? todo.tags : []
   const canMove = !isDraggingOverlay && typeof onMoveToTop === 'function' && typeof onMoveToBottom === 'function'
   const ProgressIcon = !progress ? null
@@ -117,7 +117,7 @@ export default function TodoCard({ todo, onToggle, onDelete, onEditTitle, onEdit
     const handleDown = (e) => {
       if (isEditing) return
       if (e.pointerType === 'mouse' && e.button !== 0) return
-      if (e.target.closest?.('.drag-handle, .card-move')) return
+      if (e.target.closest?.('.drag-handle, .card-move, .subtask-toggle')) return
       swipe.current = {
         startX: e.clientX,
         active: false,
@@ -344,6 +344,18 @@ export default function TodoCard({ todo, onToggle, onDelete, onEditTitle, onEdit
           </div>
         </div>
       </div>
+      {onToggleCollapse ? (
+        <button
+          type="button"
+          className="subtask-toggle"
+          onClick={onToggleCollapse}
+          aria-expanded={!collapsed}
+          aria-label={`${collapsed ? 'Show' : 'Hide'} subtasks of ${todo.title}`}
+          title={collapsed ? 'Show subtasks' : 'Hide subtasks'}
+        >
+          <CaretRightIcon size={14} aria-hidden="true" />
+        </button>
+      ) : null}
       {canMove ? (
         <div className="card-move">
           <button
@@ -373,6 +385,7 @@ export default function TodoCard({ todo, onToggle, onDelete, onEditTitle, onEdit
         className="drag-handle"
         aria-label="Drag to reorder or nest. Right arrow makes a subtask, left arrow pulls it out."
         onKeyDown={onNestKey}
+        data-hint={!onNestKey ? undefined : todo.parentId ? '← pull out' : progress ? undefined : '→ make subtask'}
         aria-roledescription="sortable"
         aria-hidden={isDraggingOverlay ? true : undefined}
         tabIndex={isDraggingOverlay ? -1 : undefined}

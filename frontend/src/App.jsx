@@ -11,11 +11,24 @@ import TaskInput from './components/TaskInput'
 import TintToggles from './components/TintToggles'
 import ThemeToggle from './components/ThemeToggle'
 
+const COLLAPSED_KEY = 'energy-todo-collapsed'
+const loadCollapsed = () => {
+  try { return new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY)) ?? []) } catch { return new Set() }
+}
+
 const ENERGY_LEVELS = ['low', 'medium', 'high']
 const flowColor = energy => (ENERGY_LEVELS.includes(energy) ? `var(--flow-${energy})` : undefined)
 
+// Edges of the tucked-away cards. The caret is the accessible control; this is a bonus click target.
+const SubtaskStack = ({ count, onClick }) => (
+  <div className="subtask-stack" aria-hidden="true" onClick={onClick}>
+    <span />
+    {count > 1 ? <span /> : null}
+  </div>
+)
+
 // Rows stay put while dragging; a line (between) or outline (within) shows the result.
-function DraggableTodo({ todo, dragging, drop, prevEnergy, nextEnergy, ...cardProps }) {
+function DraggableTodo({ todo, dragging, drop, prevEnergy, nextEnergy, hiddenCount, firstSubtask, ...cardProps }) {
   const { attributes, listeners, setNodeRef } = useDraggable({ id: String(todo.id) })
 
   const style = {
@@ -28,12 +41,13 @@ function DraggableTodo({ todo, dragging, drop, prevEnergy, nextEnergy, ...cardPr
     <div
       ref={setNodeRef}
       style={style}
-      className={`sortable-item ${dragging ? 'is-drag-source' : ''}`}
+      className={`sortable-item ${dragging ? 'is-drag-source' : ''} ${firstSubtask ? 'is-first-subtask' : ''} ${cardProps.nested ? 'is-nested' : ''}`}
       data-row-id={todo.id}
       data-drop={drop?.move}
       data-drop-nested={drop?.nested || undefined}
     >
       <TodoCard todo={todo} dragHandleProps={{ ...attributes, ...listeners }} {...cardProps} />
+      {hiddenCount ? <SubtaskStack count={hiddenCount} onClick={cardProps.onToggleCollapse} /> : null}
     </div>
   )
 }
@@ -46,6 +60,7 @@ export default function App() {
   const [search, setSearch] = useState('')
   const [activeId, setActiveId] = useState(null)
   const [drop, setDrop] = useState(null)
+  const [announcement, setAnnouncement] = useState('') // spoken by screen readers
 
   const FILTER_ENERGY_MAP = { all: 'medium', quick: 'low', priority: 'medium', deep: 'high' }
   const syncedEnergy = FILTER_ENERGY_MAP[filter] ?? null
@@ -88,7 +103,25 @@ export default function App() {
       ? `Clear #${tagFilter.keys[0]}`
       : 'Clear filtered'
 
-  const rows = groupRows(activeTodos)
+  // Collapsed parents are a per-device view preference.
+  const [collapsed, setCollapsed] = useState(loadCollapsed)
+  useEffect(() => {
+    try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsed])) } catch { /* not remembered */ }
+  }, [collapsed])
+  const setCollapsedFor = (id, closed) => setCollapsed(prev => {
+    const next = new Set(prev)
+    if (closed) next.add(id)
+    else next.delete(id)
+    return next
+  })
+
+  // Search and tag filtering open everything, so a match is never tucked out of sight.
+  const forceOpen = Boolean(normalizedQuery) || tagFilter.keys.length > 0
+  const isCollapsed = id => !forceOpen && collapsed.has(id)
+  const allRows = groupRows(activeTodos)
+  const rows = allRows.filter(r => !r.nested || !isCollapsed(r.todo.parentId))
+  const hiddenUnder = id => (isCollapsed(id) ? allRows.filter(r => r.nested && r.todo.parentId === id).length : 0)
+  const isGrouped = rows.some(r => r.nested || hiddenUnder(r.todo.id) > 0)
   const byId = new Map(todos.map(t => [t.id, t]))
   const subtasksOf = id => todos.filter(t => t.parentId === id)
   const linkProps = todo => {
@@ -102,8 +135,11 @@ export default function App() {
   const applyDrop = (todo, next) => {
     const ids = moveIds(allActiveTodos, todo.id, next)
     const relinked = (todo.parentId ?? null) !== next.parentId
+    // Open the new parent so the task doesn't seem to vanish.
+    if (relinked && next.parentId) setCollapsedFor(next.parentId, false)
     if (!relinked && ids.every((id, i) => id === allActiveTodos[i].id)) return
     reorderActive(ids, relinked ? { id: todo.id, parent_id: next.parentId } : undefined).catch(error => {
+      setAnnouncement(`Could not save the change to ${todo.title}`)
       if (import.meta.env.DEV) console.error('failed to reorder active todos', error)
     })
   }
@@ -148,11 +184,17 @@ export default function App() {
   const onNestKey = (event, todo, index) => {
     if (event.key === 'ArrowRight') {
       event.preventDefault()
-      if (todo.parentId || subtasksOf(todo.id).length) return
       const above = rows.slice(0, index).reverse().find(r => !r.todo.parentId)
-      if (above) applyDrop(todo, { move: 'within', targetId: above.todo.id, parentId: above.todo.id })
+      if (todo.parentId) setAnnouncement(`${todo.title} is already a subtask`)
+      else if (subtasksOf(todo.id).length) setAnnouncement(`${todo.title} has subtasks, so it cannot become one`)
+      else if (!above) setAnnouncement('There is no task above to nest under')
+      else {
+        setAnnouncement(`${todo.title} is now a subtask of ${above.todo.title}`)
+        applyDrop(todo, { move: 'within', targetId: above.todo.id, parentId: above.todo.id })
+      }
     } else if (event.key === 'ArrowLeft' && todo.parentId) {
       event.preventDefault()
+      setAnnouncement(`${todo.title} is no longer a subtask`)
       applyDrop(todo, { move: 'after', targetId: todo.parentId, parentId: null })
     }
   }
@@ -160,6 +202,7 @@ export default function App() {
   return (
     <div className="app">
       <Header />
+      <p className="sr-only" role="status">{announcement}</p>
 
       <main>
         <TaskInput
@@ -192,15 +235,21 @@ export default function App() {
                 onDragEnd={onDragEnd}
                 onDragCancel={onDragCancel}
               >
-                <div className="stacked-list active-stack">
+                <div className={`stacked-list active-stack ${isGrouped ? 'is-grouped' : ''}`}>
                   {rows.map((row, index) => {
                     const t = row.todo
                     const peers = peersOf(row)
+                    const subtaskCount = allRows.filter(r => r.nested && r.todo.parentId === t.id).length
+                    const closed = subtaskCount > 0 && isCollapsed(t.id)
                     return (
                       <DraggableTodo
                         key={t.id}
                         todo={t}
                         nested={row.nested}
+                        firstSubtask={row.nested && !rows[index - 1]?.nested}
+                        hiddenCount={closed ? subtaskCount : 0}
+                        collapsed={closed}
+                        onToggleCollapse={subtaskCount && !forceOpen ? () => setCollapsedFor(t.id, !closed) : undefined}
                         {...linkProps(t)}
                         dragging={Boolean(dragged) && (t.id === dragged.id || (row.nested && t.parentId === dragged.id))}
                         drop={drop?.lineOn === t.id ? drop : null}

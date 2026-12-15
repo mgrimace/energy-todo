@@ -96,7 +96,7 @@
   --size-inline-input-min: 24px;
   --size-tag-pill-min: 20px;
   --size-tag-max-width: 420px;
-  --size-nest-indent: var(--spacing-2xl);
+  --size-nest-indent: var(--spacing-xl);
   --size-nest-pipe: 2px;
   --size-tag-column: 184px; /* desktop tag filter column (see Filter & Search Controls) */
 
@@ -1873,18 +1873,57 @@ button.cmd-tag-token:focus-visible {
 }
 
 /* ================= Subtasks ================ */
-.card.is-subtask {
-  padding-left: calc(var(--spacing-xl) + var(--size-nest-indent));
+/* Subtasks are pushed in from the left. */
+.sortable-item.is-nested {
+  padding-left: var(--size-nest-indent);
 }
 
-.card.is-subtask::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--spacing-xl) + var(--size-checkbox) / 2);
-  width: var(--size-nest-pipe);
-  background: var(--color-border-strong);
+/* With groups showing, rows draw their own edges, so the list's left edge can step in around subtasks. */
+.stacked-list.active-stack.is-grouped {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  filter: drop-shadow(0 2px 6px var(--shadow-color-soft));
+}
+
+.active-stack.is-grouped > .sortable-item {
+  border-top: 0;
+}
+
+.is-grouped .todo-swipe-wrapper {
+  border: var(--border-subtle);
+  border-bottom: 0;
+}
+
+.is-grouped > .sortable-item:first-child .todo-swipe-wrapper {
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.is-grouped > .sortable-item:last-child .todo-swipe-wrapper {
+  border-bottom: var(--border-subtle);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+/* A parent keeps a full bottom line, and its first subtask hangs from it. */
+.is-grouped > .sortable-item:not(.is-nested):has(+ .is-nested) .todo-swipe-wrapper,
+.is-grouped > .sortable-item:has(> .subtask-stack) .todo-swipe-wrapper {
+  border-bottom: var(--border-subtle);
+}
+
+.is-grouped > .sortable-item:not(.is-nested) + .is-nested .todo-swipe-wrapper {
+  border-top: 0;
+}
+
+/* The only extra curve: where the last subtask meets the next task. */
+.is-grouped > .is-nested:has(+ .sortable-item:not(.is-nested)) .todo-swipe-wrapper {
+  border-bottom: var(--border-subtle);
+  border-bottom-left-radius: var(--radius-md);
+}
+
+.is-grouped > .is-nested + .sortable-item:not(.is-nested) {
+  margin-top: -1px; /* share one line with the subtask above, not two */
 }
 
 .subtask-progress,
@@ -1915,6 +1954,118 @@ button.cmd-tag-token:focus-visible {
   opacity: var(--opacity-muted);
 }
 
+/* Collapse caret: revealed like the drag handle, but stays visible while collapsed. */
+.subtask-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  opacity: 0;
+  position: relative;
+  transition: opacity var(--motion-fast);
+}
+
+.subtask-toggle::after {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+
+.subtask-toggle svg {
+  transform: rotate(90deg);
+  transition: transform var(--motion-standard);
+}
+
+.subtask-toggle[aria-expanded='false'] svg {
+  transform: rotate(0deg);
+}
+
+.card:focus-within .subtask-toggle,
+.subtask-toggle[aria-expanded='false'] {
+  opacity: var(--opacity-faded);
+}
+
+@media (hover: hover) {
+  .card:hover .subtask-toggle {
+    opacity: var(--opacity-faded);
+  }
+
+  .card .subtask-toggle:hover {
+    opacity: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  .subtask-toggle {
+    width: var(--size-chip-height);
+    height: var(--size-tap-target);
+    opacity: var(--opacity-faded);
+  }
+}
+
+/* Collapsed: thin card edges on the page background, tucked under the parent. */
+.subtask-stack {
+  padding: 0 var(--spacing-md) 0 var(--size-nest-indent);
+  cursor: pointer;
+}
+
+.subtask-stack span {
+  display: block;
+  height: var(--spacing-sm);
+  border: var(--border-subtle);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background: var(--color-item-cards-bg);
+  box-shadow: var(--shadow-thumb);
+}
+
+/* Like a stack of paper: widest first, each one narrower, the last resting on the next task's line. */
+.subtask-stack span + span {
+  height: var(--spacing-xs);
+  margin: 0 var(--spacing-md);
+}
+
+.is-grouped > .sortable-item:has(> .subtask-stack) + .sortable-item {
+  margin-top: -1px; /* share one line with the stack above */
+}
+
+/* Expanded: the parent casts a soft shadow onto its subtasks. */
+.sortable-item.is-first-subtask::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--size-nest-indent);
+  right: 0;
+  height: var(--spacing-md);
+  background: linear-gradient(var(--shadow-color-soft), transparent);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Arrow-key hint, only for keyboard focus. */
+.card .drag-handle[data-hint]:focus-visible {
+  position: relative;
+}
+
+.drag-handle[data-hint]:focus-visible::after {
+  content: attr(data-hint);
+  position: absolute;
+  top: calc(100% + var(--spacing-xs));
+  right: 0;
+  white-space: nowrap;
+  font-size: var(--font-size-xs);
+  line-height: 1;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
 /* Drop indicators: a line means "between", a dashed box means "within". */
 .sortable-item[data-drop]::after {
   content: '';
@@ -1931,7 +2082,7 @@ button.cmd-tag-token:focus-visible {
 .sortable-item[data-drop='after']::after  { bottom: 0; }
 
 .sortable-item[data-drop-nested]::after {
-  left: calc(var(--spacing-xl) + var(--size-nest-indent));
+  left: var(--size-nest-indent);
 }
 
 .sortable-item[data-drop='within']::after {
