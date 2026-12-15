@@ -2016,7 +2016,9 @@ button.cmd-tag-token:focus-visible {
   cursor: pointer;
 }
 
+/* Each tab is shaded by the one above it: the parent for the first, then each tab before. */
 .subtask-stack span {
+  position: relative;
   display: block;
   height: var(--spacing-sm);
   border: var(--border-subtle);
@@ -2024,6 +2026,15 @@ button.cmd-tag-token:focus-visible {
   border-radius: 0 0 var(--radius-sm) var(--radius-sm);
   background: var(--color-item-cards-bg);
   box-shadow: var(--shadow-thumb);
+}
+
+.subtask-stack span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(var(--shadow-color-soft), transparent);
+  pointer-events: none;
 }
 
 /* Like a stack of paper: widest first, each one narrower, the last resting on the next task's line. */
