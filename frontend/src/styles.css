@@ -2758,3 +2758,38 @@ button.energy-badge:focus-visible {
 .todo-swipe-wrapper .card.is-complete:focus-within {
   background: var(--surface-hover);
 }
+/* ================= EXPERIMENTS (nesting) =================
+   Switched on and off by NEST_EXPERIMENTS in App.jsx. Safe to delete this block. */
+
+/* exp-shadow-up: the next task casts a shadow up onto the sublist above it. */
+.exp-shadow-up > .is-nested + .sortable-item:not(.is-nested)::before,
+.exp-shadow-up > .sortable-item:has(> .subtask-stack) + .sortable-item::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: var(--size-nest-indent);
+  right: 0;
+  height: var(--spacing-md);
+  background: linear-gradient(to top, var(--shadow-color-soft), transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* exp-flush-right: collapsed tabs end flush with the list on the right. */
+.exp-flush-right .subtask-stack {
+  padding-right: 0;
+}
+
+.exp-flush-right .subtask-stack span {
+  border-bottom-right-radius: 0;
+}
+
+.exp-flush-right .subtask-stack span + span {
+  margin: 0 0 0 var(--spacing-md);
+}
+
+/* exp-flush-right: a collapsed sublist at the very end keeps the parent's bottom-right corner square,
+   so the flush tab beneath lines up with it. */
+.exp-flush-right > .sortable-item:last-child:has(> .subtask-stack) .todo-swipe-wrapper {
+  border-bottom-right-radius: 0;
+}

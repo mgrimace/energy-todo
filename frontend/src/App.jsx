@@ -11,6 +11,11 @@ import TaskInput from './components/TaskInput'
 import TintToggles from './components/TintToggles'
 import ThemeToggle from './components/ThemeToggle'
 
+// Design experiments for nesting. Remove a word to turn it off (styles: end of styles.css).
+//   exp-shadow-up   shadow rising from the next task, so the sublist sits "behind" the list
+//   exp-flush-right collapsed tabs run flush to the list's right edge; only the left is inset
+const NEST_EXPERIMENTS = 'exp-shadow-up exp-flush-right'
+
 const COLLAPSED_KEY = 'energy-todo-collapsed'
 const loadCollapsed = () => {
   try { return new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY)) ?? []) } catch { return new Set() }
@@ -235,7 +240,7 @@ export default function App() {
                 onDragEnd={onDragEnd}
                 onDragCancel={onDragCancel}
               >
-                <div className={`stacked-list active-stack ${isGrouped ? 'is-grouped' : ''}`}>
+                <div className={`stacked-list active-stack ${isGrouped ? 'is-grouped' : ''} ${NEST_EXPERIMENTS}`}>
                   {rows.map((row, index) => {
                     const t = row.todo
                     const peers = peersOf(row)
