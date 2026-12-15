@@ -1630,10 +1630,6 @@ button.tag-filter-label:focus-visible {
   will-change: transform;
 }
 
-.sortable-item.is-dragging {
-  opacity: 0;
-}
-
 .card {
   display: flex;
   justify-content: space-between;
@@ -1873,9 +1869,14 @@ button.cmd-tag-token:focus-visible {
 }
 
 /* ================= Subtasks ================ */
-/* Subtasks are pushed in from the left. */
 .sortable-item.is-nested {
   padding-left: var(--size-nest-indent);
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.sortable-item.is-nested > .todo-swipe-wrapper {
+  min-height: 0;
 }
 
 /* With groups showing, rows draw their own edges, so the list's left edge can step in around subtasks. */
@@ -1923,7 +1924,7 @@ button.cmd-tag-token:focus-visible {
 }
 
 .is-grouped > .is-nested + .sortable-item:not(.is-nested) {
-  margin-top: -1px; /* share one line with the subtask above, not two */
+  margin-top: calc(-1 * var(--border-hairline)); /* share one line with the subtask above, not two */
 }
 
 .subtask-progress,
@@ -2033,8 +2034,9 @@ button.cmd-tag-token:focus-visible {
 
 /* Collapsed: thin card edges on the page background, tucked under the parent. */
 .subtask-stack {
-  padding: 0 var(--spacing-md) 0 var(--size-nest-indent);
+  padding: 0 0 0 var(--size-nest-indent);
   cursor: pointer;
+  animation: nest-fade var(--motion-standard) both;
 }
 
 /* Each tab is shaded by the one above it: the parent for the first, then each tab before. */
@@ -2044,7 +2046,7 @@ button.cmd-tag-token:focus-visible {
   height: var(--spacing-sm);
   border: var(--border-subtle);
   border-top: 0;
-  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  border-radius: 0 0 0 var(--radius-sm);
   background: var(--color-item-cards-bg);
   box-shadow: var(--shadow-thumb);
 }
@@ -2062,11 +2064,15 @@ button.cmd-tag-token:focus-visible {
    so it reads as another card, not a gap (the next task's upward shadow adds the depth). */
 .subtask-stack span + span {
   height: var(--spacing-xs);
-  margin: 0 var(--spacing-md);
+  margin-left: var(--spacing-md);
 }
 
 .is-grouped > .sortable-item:has(> .subtask-stack) + .sortable-item {
-  margin-top: -1px; /* share one line with the stack above */
+  margin-top: calc(-1 * var(--border-hairline)); /* share one line with the stack above */
+}
+
+.is-grouped > .sortable-item:last-child:has(> .subtask-stack) .todo-swipe-wrapper {
+  border-bottom-right-radius: 0;
 }
 
 /* Expanded: the parent casts a soft shadow onto its subtasks. */
@@ -2080,6 +2086,41 @@ button.cmd-tag-token:focus-visible {
   background: linear-gradient(var(--shadow-color-soft), transparent);
   z-index: 2;
   pointer-events: none;
+}
+
+/* The next task casts a shadow up onto the sublist above it. */
+.active-stack > .is-nested + .sortable-item:not(.is-nested)::before,
+.active-stack > .sortable-item:has(> .subtask-stack) + .sortable-item::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - var(--border-hairline));
+  left: var(--size-nest-indent);
+  right: 0;
+  height: var(--spacing-md);
+  background: linear-gradient(to top, var(--shadow-color-soft), transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sortable-item.is-opening { animation: nest-open var(--motion-standard) both; }
+.sortable-item.is-closing { animation: nest-open var(--motion-standard) reverse both; }
+
+.sortable-item.is-opening > .todo-swipe-wrapper { animation: nest-settle var(--motion-standard) both; }
+.sortable-item.is-closing > .todo-swipe-wrapper { animation: nest-settle var(--motion-standard) reverse both; }
+
+@keyframes nest-open {
+  from { grid-template-rows: 0fr; opacity: 0; }
+  to   { grid-template-rows: 1fr; opacity: 1; }
+}
+
+@keyframes nest-settle {
+  from { transform: translateY(calc(-1 * var(--spacing-sm))); }
+  to   { transform: none; }
+}
+
+@keyframes nest-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 /* Arrow-key hint, only for keyboard focus. */
@@ -2779,72 +2820,4 @@ button.energy-badge:focus-visible {
 
 .todo-swipe-wrapper .card.is-complete:focus-within {
   background: var(--surface-hover);
-}
-/* ================= EXPERIMENTS (nesting) =================
-   Switched on and off by NEST_EXPERIMENTS in App.jsx. Safe to delete this block. */
-
-/* exp-shadow-up: the next task casts a shadow up onto the sublist above it. */
-.exp-shadow-up > .is-nested + .sortable-item:not(.is-nested)::before,
-.exp-shadow-up > .sortable-item:has(> .subtask-stack) + .sortable-item::before {
-  content: '';
-  position: absolute;
-  bottom: calc(100% - 1px);
-  left: var(--size-nest-indent);
-  right: 0;
-  height: var(--spacing-md);
-  background: linear-gradient(to top, var(--shadow-color-soft), transparent);
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* exp-flush-right: collapsed tabs end flush with the list on the right. */
-.exp-flush-right .subtask-stack {
-  padding-right: 0;
-}
-
-.exp-flush-right .subtask-stack span {
-  border-bottom-right-radius: 0;
-}
-
-.exp-flush-right .subtask-stack span + span {
-  margin: 0 0 0 var(--spacing-md);
-}
-
-/* exp-flush-right: a collapsed sublist at the very end keeps the parent's bottom-right corner square,
-   so the flush tab beneath lines up with it. */
-.exp-flush-right > .sortable-item:last-child:has(> .subtask-stack) .todo-swipe-wrapper {
-  border-bottom-right-radius: 0;
-}
-
-/* Opening and closing a group: a quick fade that settles a few pixels, one standard beat. */
-.sortable-item.is-nested {
-  display: grid;
-  grid-template-rows: 1fr;
-}
-
-.sortable-item.is-nested > .todo-swipe-wrapper {
-  min-height: 0;
-}
-
-.sortable-item.is-opening { animation: nest-open var(--motion-standard) both; }
-.sortable-item.is-closing { animation: nest-open var(--motion-standard) reverse both; }
-
-.sortable-item.is-opening > .todo-swipe-wrapper { animation: nest-settle var(--motion-standard) both; }
-.sortable-item.is-closing > .todo-swipe-wrapper { animation: nest-settle var(--motion-standard) reverse both; }
-
-.subtask-stack { animation: nest-fade var(--motion-standard) both; }
-
-@keyframes nest-open {
-  from { grid-template-rows: 0fr; opacity: 0; }
-  to   { grid-template-rows: 1fr; opacity: 1; }
-}
-
-@keyframes nest-settle {
-  from { transform: translateY(calc(-1 * var(--spacing-sm))); }
-  to   { transform: none; }
-}
-
-@keyframes nest-fade {
-  from { opacity: 0; }
-  to   { opacity: 1; }
 }

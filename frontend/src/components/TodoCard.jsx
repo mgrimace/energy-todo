@@ -265,7 +265,7 @@ export default function TodoCard({ todo, onToggle, onDelete, onEditTitle, onEdit
         <div className="swipe-delete">Delete</div>
       </div>
       <article
-        className={`card energy-${todo.energy} ${todo.completed ? 'is-complete' : ''} ${nested ? 'is-subtask' : ''}`}
+        className={`card energy-${todo.energy} ${todo.completed ? 'is-complete' : ''}`}
         ref={cardRef}
         aria-label={`${todo.completed ? 'Completed: ' : ''}${todo.title}${parentTitle ? `, subtask of ${parentTitle}` : ''}`}
       >

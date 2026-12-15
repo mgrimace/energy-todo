@@ -21,6 +21,7 @@ export function resolveDrop({ rows, rects, drag, hasSubtasks, y, dx }) {
   const attached = rows.some(r => r.todo.id === drag.id && r.nested)
   const pullOut = parent !== null && dx < -PULL_OUT_PX
   const below = y > rects.at(-1).bottom
+  const lastRow = rows.at(-1)
 
   let index = rects.findIndex(r => y <= r.bottom)
   if (index < 0) index = rows.length - 1
@@ -28,7 +29,7 @@ export function resolveDrop({ rows, rects, drag, hasSubtasks, y, dx }) {
   let row = rows[index]
   const ratio = below ? 1 : (y - rects[index].top) / (rects[index].bottom - rects[index].top)
   const half = ratio < 0.5 ? 'before' : 'after'
-  const drop = (move, target, parentId, lineOn = row.todo.id) =>
+  const drop = (move, target, parentId, lineOn = below ? lastRow.todo.id : row.todo.id) =>
     ({ move, targetId: target, parentId, lineOn, nested: parentId !== null && move !== 'within' && (row.nested || parentId === target) })
 
   if (row.todo.id === drag.id) return pullOut ? drop('after', parent, null) : null
@@ -45,9 +46,12 @@ export function resolveDrop({ rows, rects, drag, hasSubtasks, y, dx }) {
   if (row.nested) {
     return pullOut ? drop('after', row.todo.parentId, null) : drop(half, row.todo.id, row.todo.parentId)
   }
+  if (!below && attached && half === 'after' && row.todo.id === parent) {
+    return drop('after', parent, null)
+  }
   const next = rows[index + 1]
   if (!pullOut && !below && half === 'after' && next?.nested && next.todo.parentId === row.todo.id) {
-    return drop('before', next.todo.id, row.todo.id, next.todo.id)
+    return { ...drop('before', next.todo.id, row.todo.id, next.todo.id), nested: true }
   }
   // Between top-level rows: a visibly nested subtask comes out; a lone one keeps its link.
   return drop(half, row.todo.id, pullOut || attached ? null : parent)
