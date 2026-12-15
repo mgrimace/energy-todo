@@ -1957,6 +1957,7 @@ button.cmd-tag-token:focus-visible {
 /* Subtask rail: its own column between the checkbox and the text. Caret on top, progress circle below. */
 .card-left.has-rail {
   grid-template-columns: var(--size-checkbox) auto minmax(0, 1fr);
+  grid-template-rows: auto auto; /* title row, energy row */
 }
 
 @media (pointer: coarse) {
@@ -1965,12 +1966,34 @@ button.cmd-tag-token:focus-visible {
   }
 }
 
+/* The rail and the text share the same two rows, so the caret sits level with the title
+   and the progress circle level with the energy state. */
+.card-left.has-rail > .checkbox,
+.card-left.has-rail > .subtask-rail,
+.card-left.has-rail > .card-body {
+  grid-row: 1 / span 2;
+}
+
+.card-left.has-rail > .card-body {
+  display: grid;
+  grid-template-rows: subgrid;
+}
+
 .subtask-rail {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: subgrid;
+  justify-items: center;
   align-items: center;
-  gap: var(--spacing-xs);
   color: var(--color-text-muted);
+}
+
+.subtask-rail .subtask-toggle {
+  grid-row: 1;
+}
+
+.subtask-rail .subtask-progress {
+  grid-row: 2;
+  margin-top: var(--spacing-xs); /* same offset as the energy row */
 }
 
 .subtask-toggle {
@@ -2791,4 +2814,37 @@ button.energy-badge:focus-visible {
    so the flush tab beneath lines up with it. */
 .exp-flush-right > .sortable-item:last-child:has(> .subtask-stack) .todo-swipe-wrapper {
   border-bottom-right-radius: 0;
+}
+
+/* Opening and closing a group: a quick fade that settles a few pixels, one standard beat. */
+.sortable-item.is-nested {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.sortable-item.is-nested > .todo-swipe-wrapper {
+  min-height: 0;
+}
+
+.sortable-item.is-opening { animation: nest-open var(--motion-standard) both; }
+.sortable-item.is-closing { animation: nest-open var(--motion-standard) reverse both; }
+
+.sortable-item.is-opening > .todo-swipe-wrapper { animation: nest-settle var(--motion-standard) both; }
+.sortable-item.is-closing > .todo-swipe-wrapper { animation: nest-settle var(--motion-standard) reverse both; }
+
+.subtask-stack { animation: nest-fade var(--motion-standard) both; }
+
+@keyframes nest-open {
+  from { grid-template-rows: 0fr; opacity: 0; }
+  to   { grid-template-rows: 1fr; opacity: 1; }
+}
+
+@keyframes nest-settle {
+  from { transform: translateY(calc(-1 * var(--spacing-sm))); }
+  to   { transform: none; }
+}
+
+@keyframes nest-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }

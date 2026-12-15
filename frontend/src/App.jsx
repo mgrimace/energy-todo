@@ -16,6 +16,7 @@ import ThemeToggle from './components/ThemeToggle'
 //   exp-flush-right collapsed tabs run flush to the list's right edge; only the left is inset
 const NEST_EXPERIMENTS = 'exp-shadow-up exp-flush-right'
 
+const MOTION_MS = 150 // matches --motion-standard
 const COLLAPSED_KEY = 'energy-todo-collapsed'
 const loadCollapsed = () => {
   try { return new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY)) ?? []) } catch { return new Set() }
@@ -33,7 +34,7 @@ const SubtaskStack = ({ count, onClick }) => (
 )
 
 // Rows stay put while dragging; a line (between) or outline (within) shows the result.
-function DraggableTodo({ todo, dragging, drop, prevEnergy, nextEnergy, hiddenCount, firstSubtask, ...cardProps }) {
+function DraggableTodo({ todo, dragging, drop, prevEnergy, nextEnergy, hiddenCount, firstSubtask, motionClass, ...cardProps }) {
   const { attributes, listeners, setNodeRef } = useDraggable({ id: String(todo.id) })
 
   const style = {
@@ -46,7 +47,7 @@ function DraggableTodo({ todo, dragging, drop, prevEnergy, nextEnergy, hiddenCou
     <div
       ref={setNodeRef}
       style={style}
-      className={`sortable-item ${dragging ? 'is-drag-source' : ''} ${firstSubtask ? 'is-first-subtask' : ''} ${cardProps.nested ? 'is-nested' : ''}`}
+      className={`sortable-item ${dragging ? 'is-drag-source' : ''} ${firstSubtask ? 'is-first-subtask' : ''} ${cardProps.nested ? 'is-nested' : ''} ${motionClass || ''}`}
       data-row-id={todo.id}
       data-drop={drop?.move}
       data-drop-nested={drop?.nested || undefined}
@@ -119,6 +120,20 @@ export default function App() {
     else next.delete(id)
     return next
   })
+
+  // Opening or closing a group fades and settles its subtasks over one standard beat (150ms).
+  // Closing keeps them mounted until the beat ends; reduced motion skips straight to the end state.
+  const [motion, setMotion] = useState(null)
+  const toggleGroup = (id, close) => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (still) return setCollapsedFor(id, close)
+    setMotion({ id, kind: close ? 'closing' : 'opening' })
+    if (!close) setCollapsedFor(id, false)
+    setTimeout(() => {
+      if (close) setCollapsedFor(id, true)
+      setMotion(null)
+    }, MOTION_MS)
+  }
 
   // Search and tag filtering open everything, so a match is never tucked out of sight.
   const forceOpen = Boolean(normalizedQuery) || tagFilter.keys.length > 0
@@ -251,10 +266,11 @@ export default function App() {
                         key={t.id}
                         todo={t}
                         nested={row.nested}
+                        motionClass={row.nested && motion?.id === t.parentId ? `is-${motion.kind}` : ''}
                         firstSubtask={row.nested && !rows[index - 1]?.nested}
                         hiddenCount={closed ? subtaskCount : 0}
                         collapsed={closed}
-                        onToggleCollapse={subtaskCount && !forceOpen ? () => setCollapsedFor(t.id, !closed) : undefined}
+                        onToggleCollapse={subtaskCount && !forceOpen ? () => toggleGroup(t.id, !closed) : undefined}
                         {...linkProps(t)}
                         dragging={Boolean(dragged) && (t.id === dragged.id || (row.nested && t.parentId === dragged.id))}
                         drop={drop?.lineOn === t.id ? drop : null}
