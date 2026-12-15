@@ -86,6 +86,17 @@ async fn reorder_todos(
         return Err(AppError::BadRequest);
     }
 
+    if let Some(nest) = &payload.nest {
+        let linked = payload_set.contains(&nest.id)
+            && db::set_parent(&db, nest.id, nest.parent_id).map_err(|e| {
+                eprintln!("{}", e);
+                AppError::Database
+            })?;
+        if !linked {
+            return Err(AppError::BadRequest);
+        }
+    }
+
     db::reorder_active(&db, &payload.active_ids).map_err(|e| {
         eprintln!("{}", e);
         AppError::Database

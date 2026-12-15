@@ -4,6 +4,8 @@ import axios from 'axios'
 const SSE_RECONNECT_MS = 3_000
 const SSE_LIVENESS_MS = 35_000
 
+const unlink = (list, parentId) => list.map(t => (t.parentId === parentId ? { ...t, parentId: null } : t))
+
 export default function useTodos() {
   const [todos, setTodos] = useState([])
   const [loading, setLoading] = useState(true)
@@ -140,7 +142,7 @@ export default function useTodos() {
             break
           case 'delete':
             if (typeof msg.id !== 'undefined') {
-              setTodos(prev => prev.filter(t => t.id !== msg.id))
+              setTodos(prev => unlink(prev.filter(t => t.id !== msg.id), msg.id))
               valid = true
             }
             break
@@ -220,6 +222,7 @@ export default function useTodos() {
       tags: Array.isArray(body.tags) ? body.tags : [],
       completed: false,
       completedAt: null,
+      parentId: null,
     }
 
     const placeInActive = (list, todo) => position === 'bottom'
@@ -285,19 +288,26 @@ export default function useTodos() {
     }
   }
 
-  const reorderActive = async (activeIds) => {
+  // `nest` ({ id, parent_id }) optionally changes one link along with the order.
+  const reorderActive = async (activeIds, nest) => {
     setTodos(prev => {
       const idOrder = new Map(activeIds.map((id, i) => [String(id), i]))
       const active = prev
         .filter(t => !t.completed)
+        .map(t => (nest && t.id === nest.id ? { ...t, parentId: nest.parent_id } : t))
         .sort((a, b) => (idOrder.get(String(a.id)) ?? Infinity) - (idOrder.get(String(b.id)) ?? Infinity))
       return [...active, ...prev.filter(t => t.completed)]
     })
 
-    const res = await axios.post('/api/todos/reorder', { active_ids: activeIds })
-    const reordered = Array.isArray(res.data) ? res.data : []
-    setTodos(reordered)
-    return reordered
+    try {
+      const res = await axios.post('/api/todos/reorder', { active_ids: activeIds, nest })
+      const reordered = Array.isArray(res.data) ? res.data : []
+      setTodos(reordered)
+      return reordered
+    } catch (error) {
+      await loadTodos(true)
+      throw error
+    }
   }
 
   const deleteTodo = async (id) => {
@@ -312,6 +322,7 @@ export default function useTodos() {
 
     try {
       await axios.delete(`/api/todos/${id}`)
+      setTodos(prev => unlink(prev, id))
     } catch (error) {
       if (deletedTodo) {
         setTodos(prev => restoreTodoAtIndex(prev, deletedTodo, deletedIndex))

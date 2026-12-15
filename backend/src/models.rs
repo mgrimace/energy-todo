@@ -18,6 +18,8 @@ pub struct Todo {
     pub completed: bool,
     #[serde(default, rename = "completedAt")]
     pub completed_at: Option<u64>,
+    #[serde(default, rename = "parentId")]
+    pub parent_id: Option<u64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -39,4 +41,13 @@ pub struct UpdateTodo {
 #[derive(Debug, Deserialize)]
 pub struct ReorderTodos {
     pub active_ids: Vec<u64>,
+    /// Optional link change applied together with the new order.
+    #[serde(default)]
+    pub nest: Option<Nest>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Nest {
+    pub id: u64,
+    pub parent_id: Option<u64>,
 }

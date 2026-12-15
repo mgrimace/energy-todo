@@ -40,6 +40,7 @@ fn row_to_todo(row: &rusqlite::Row) -> rusqlite::Result<Todo> {
         tags,
         completed: completed != 0,
         completed_at: completed_at.map(|v| v as u64),
+        parent_id: row.get::<_, Option<i64>>(6)?.map(|v| v as u64),
     })
 }
 
@@ -57,7 +58,37 @@ pub fn open_db(path: &str) -> Result<Connection> {
              position INTEGER NOT NULL
          );",
     )?;
+    // Upgrade older databases in place.
+    let has_parent: i64 = conn.query_row(
+        "SELECT COUNT(*) FROM pragma_table_info('todos') WHERE name = 'parent_id'",
+        [],
+        |r| r.get(0),
+    )?;
+    if has_parent == 0 {
+        conn.execute("ALTER TABLE todos ADD COLUMN parent_id INTEGER", [])?;
+    }
     Ok(conn)
+}
+
+/// Links or unlinks a subtask. Returns false if it would break the one-level rule.
+pub fn set_parent(conn: &Connection, id: u64, parent_id: Option<u64>) -> Result<bool> {
+    if let Some(parent) = parent_id {
+        let valid: bool = conn.query_row(
+            "SELECT ?1 != ?2
+               AND EXISTS(SELECT 1 FROM todos WHERE id = ?2 AND completed = 0 AND parent_id IS NULL)
+               AND NOT EXISTS(SELECT 1 FROM todos WHERE parent_id = ?1)",
+            params![id as i64, parent as i64],
+            |r| r.get(0),
+        )?;
+        if !valid {
+            return Ok(false);
+        }
+    }
+    conn.execute(
+        "UPDATE todos SET parent_id = ?1 WHERE id = ?2",
+        params![parent_id.map(|p| p as i64), id as i64],
+    )?;
+    Ok(true)
 }
 
 pub fn seed_if_empty(conn: &Connection) -> Result<()> {
@@ -200,7 +231,7 @@ pub fn seed_if_empty(conn: &Connection) -> Result<()> {
 
 pub fn get_all_todos(conn: &Connection) -> Result<Vec<Todo>> {
     let mut stmt = conn.prepare(
-        "SELECT id, title, energy, tags, completed, completed_at
+        "SELECT id, title, energy, tags, completed, completed_at, parent_id
          FROM todos
          ORDER BY completed ASC, position ASC",
     )?;
@@ -245,6 +276,7 @@ pub fn create_todo(conn: &Connection, new_todo: &NewTodo) -> Result<Todo> {
         tags: new_todo.tags.clone(),
         completed: false,
         completed_at: None,
+        parent_id: None,
     })
 }
 
@@ -336,6 +368,11 @@ pub fn update_todo(conn: &Connection, id: u64, patch: &UpdateTodo) -> Result<Opt
     )?;
 
     let tags: Vec<String> = serde_json::from_str(&new_tags_json).unwrap_or_default();
+    let parent_id: Option<i64> = conn.query_row(
+        "SELECT parent_id FROM todos WHERE id = ?1",
+        params![id_i64],
+        |r| r.get(0),
+    )?;
     Ok(Some(Todo {
         id,
         title: new_title,
@@ -343,6 +380,7 @@ pub fn update_todo(conn: &Connection, id: u64, patch: &UpdateTodo) -> Result<Opt
         tags,
         completed: will_be_completed,
         completed_at: new_completed_at.map(|v| v as u64),
+        parent_id: parent_id.map(|v| v as u64),
     }))
 }
 
@@ -362,6 +400,12 @@ pub fn delete_todo(conn: &Connection, id: u64) -> Result<bool> {
     };
 
     conn.execute("DELETE FROM todos WHERE id = ?1", params![id_i64])?;
+
+    // Subtasks of a deleted task are kept as ordinary tasks (ids can be reused).
+    conn.execute(
+        "UPDATE todos SET parent_id = NULL WHERE parent_id = ?1",
+        params![id_i64],
+    )?;
 
     // Close the gap left by the deleted row.
     if was_completed != 0 {
