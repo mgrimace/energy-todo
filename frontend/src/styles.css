@@ -97,7 +97,7 @@
   --size-tag-pill-min: 20px;
   --size-tag-max-width: 420px;
   --size-nest-indent: var(--spacing-xl);
-  --size-nest-pipe: 2px;
+  --size-drop-line: 2px;
   --size-tag-column: 184px; /* desktop tag filter column (see Filter & Search Controls) */
 
   --filter-control-height: var(--size-chip-height);
@@ -2146,7 +2146,7 @@ button.cmd-tag-token:focus-visible {
   position: absolute;
   left: 0;
   right: 0;
-  height: var(--size-nest-pipe);
+  height: var(--size-drop-line);
   background: var(--color-accent-strong);
   z-index: 2;
   pointer-events: none;
@@ -2170,7 +2170,7 @@ button.cmd-tag-token:focus-visible {
   align-items: flex-end;
   justify-content: flex-end;
   padding: var(--spacing-2xs) var(--spacing-sm);
-  border: var(--size-nest-pipe) dashed var(--color-accent-strong);
+  border: var(--size-drop-line) dashed var(--color-accent-strong);
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--color-accent-strong) 8%, transparent);
   color: var(--color-text);
@@ -2191,7 +2191,7 @@ button.cmd-tag-token:focus-visible {
   max-width: 55%;
   padding: var(--spacing-xs) var(--spacing-md);
   border: var(--border-subtle);
-  border-left: var(--size-nest-pipe) solid var(--chip-accent);
+  border-left: var(--size-drop-line) solid var(--chip-accent);
   border-radius: var(--radius-sm);
   background: var(--color-item-cards-bg);
   box-shadow: var(--shadow-surface);

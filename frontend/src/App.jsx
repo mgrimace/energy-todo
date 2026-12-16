@@ -11,7 +11,11 @@ import TaskInput from './components/TaskInput'
 import TintToggles from './components/TintToggles'
 import ThemeToggle from './components/ThemeToggle'
 
-const MOTION_MS = 150 // matches --motion-standard
+// Length of one standard motion beat, read from the --motion-standard token ("150ms ease").
+const motionBeatMs = () => {
+  const [, value, unit] = /([\d.]+)(ms|s)/.exec(getComputedStyle(document.documentElement).getPropertyValue('--motion-standard')) ?? []
+  return value ? parseFloat(value) * (unit === 's' ? 1000 : 1) : 0
+}
 const COLLAPSED_KEY = 'energy-todo-collapsed'
 const loadCollapsed = () => {
   try { return new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY)) ?? []) } catch { return new Set() }
@@ -127,7 +131,7 @@ export default function App() {
     setTimeout(() => {
       if (close) setCollapsedFor(id, true)
       setMotion(null)
-    }, MOTION_MS)
+    }, motionBeatMs())
   }
 
   // Search and tag filtering open everything, so a match is never tucked out of sight.
