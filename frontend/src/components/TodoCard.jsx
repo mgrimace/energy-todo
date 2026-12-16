@@ -295,7 +295,7 @@ export default function TodoCard({ todo, onToggle, onDelete, onEditTitle, onEdit
             ) : null}
             {ProgressIcon ? (
               <span className="subtask-progress" role="img" aria-label={progressLabel} title={progressLabel}>
-                <ProgressIcon size={14} aria-hidden="true" />
+                <ProgressIcon size="0.9em" aria-hidden="true" />
               </span>
             ) : null}
           </div>

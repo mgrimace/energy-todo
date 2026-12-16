@@ -1994,6 +1994,7 @@ button.cmd-tag-token:focus-visible {
 
 .subtask-rail .subtask-progress {
   grid-row: 2;
+  font-size: var(--font-size-sm); /* same size as the energy state; the icon scales from it */
   margin-top: var(--spacing-xs); /* same offset as the energy row */
 }
 
