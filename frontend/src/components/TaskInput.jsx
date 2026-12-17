@@ -2,11 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import { CaretDownIcon, CaretRightIcon, CaretUpIcon } from '@phosphor-icons/react'
 
 const ENERGY_ORDER = ['low', 'medium', 'high']
+const POSITION_KEY = 'energy-todo-position'
+const loadPosition = () => {
+  try { return localStorage.getItem(POSITION_KEY) === 'bottom' ? 'bottom' : 'top' } catch { return 'top' }
+}
 
 export default function TaskInput({ onAdd, disabled, syncedEnergy, syncedTag }) {
   const [title, setTitle] = useState('')
   const [energy, setEnergy] = useState('low')
-  const [position, setPosition] = useState('top')
+  // Sooner/later is a per-device preference: it only changes when the user switches it.
+  const [position, setPosition] = useState(loadPosition)
+  useEffect(() => {
+    try { localStorage.setItem(POSITION_KEY, position) } catch { /* not remembered */ }
+  }, [position])
 
   useEffect(() => {
     if (syncedEnergy) setEnergy(syncedEnergy)
@@ -44,7 +52,6 @@ export default function TaskInput({ onAdd, disabled, syncedEnergy, syncedTag }) 
     setTitle('')
     setEnergy(syncedEnergy ?? energy)
     setConfirmedTags(syncedTag ? [syncedTag] : [])
-    setPosition('top')
   }
 
   const cycleEnergy = (event) => {

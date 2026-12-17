@@ -235,27 +235,25 @@ export default function useTodos() {
       const res = await axios.post('/api/todos', body)
       const createdTodo = res.data
 
-      let activeIds = null
-      setTodos(prev => {
-        const withoutOptimistic = prev.filter(todo => todo.id !== optimisticId)
-        const existingIndex = withoutOptimistic.findIndex(todo => todo.id === createdTodo.id)
-
-        const next = existingIndex >= 0
-          ? withoutOptimistic.map(todo => (todo.id === createdTodo.id ? createdTodo : todo))
-          : placeInActive(withoutOptimistic, createdTodo)
-
-        activeIds = next.filter(t => !t.completed).map(t => t.id)
-        return next
+      // Read the ids inside the updater: React may run it later, not immediately.
+      const activeIds = await new Promise(resolve => {
+        setTodos(prev => {
+          // The SSE 'create' event can arrive first and put the todo on top,
+          // so drop that copy too and place it where the user asked.
+          const others = prev.filter(todo => todo.id !== optimisticId && todo.id !== createdTodo.id)
+          const next = placeInActive(others, createdTodo)
+          // Skip temp ids from other adds still in flight; the server rejects them.
+          resolve(next.filter(t => !t.completed && typeof t.id === 'number').map(t => t.id))
+          return next
+        })
       })
 
       // Server-side creation defaults ordering by energy; enforce the
       // user's chosen placement explicitly so it persists across refresh/SSE.
-      if (activeIds) {
-        try {
-          await axios.post('/api/todos/reorder', { active_ids: activeIds })
-        } catch (error) {
-          if (import.meta.env.DEV) console.error(error)
-        }
+      try {
+        await axios.post('/api/todos/reorder', { active_ids: activeIds })
+      } catch (error) {
+        if (import.meta.env.DEV) console.error(error)
       }
 
       return createdTodo
