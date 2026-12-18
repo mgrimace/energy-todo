@@ -128,9 +128,13 @@ export default function useTodos() {
             break
           case 'create':
             if (msg.todo && typeof msg.todo.id !== 'undefined') {
-              setTodos(prev => prev.some(t => t.id === msg.todo.id)
-                ? prev
-                : [msg.todo, ...prev])
+              setTodos(prev => {
+                if (prev.some(t => t.id === msg.todo.id)) return prev
+                // Our own add can echo back before the POST reply: take over its
+                // placeholder where it sits, so it doesn't flash at the top.
+                const i = prev.findIndex(t => typeof t.id === 'string' && t.title === msg.todo.title && t.energy === msg.todo.energy)
+                return i < 0 ? [msg.todo, ...prev] : prev.map((t, j) => (j === i ? msg.todo : t))
+              })
               valid = true
             }
             break

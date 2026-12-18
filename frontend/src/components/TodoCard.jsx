@@ -37,8 +37,8 @@ export default function TodoCard({ todo, onToggle, onDelete, onEditTitle, onEdit
 
   const saveEditing = async () => {
     const trimmed = draftTitle.trim()
-    const parsedTags = [...trimmed.matchAll(/#(\w+)/g)].map(m => m[1])
-    const cleanTitle = trimmed.replace(/#\w+/g, '').replace(/\s+/g, ' ').trim()
+    const parsedTags = [...trimmed.matchAll(/#(\w[\w-]*)/g)].map(m => m[1])
+    const cleanTitle = trimmed.replace(/#\w[\w-]*/g, '').replace(/\s+/g, ' ').trim()
 
     if (!cleanTitle) {
       cancelEditing()
@@ -76,7 +76,7 @@ export default function TodoCard({ todo, onToggle, onDelete, onEditTitle, onEdit
 
   const handleTitleChange = async (event) => {
     const newValue = event.target.value
-    const match = newValue.match(/#(\w+)([, ])$/)
+    const match = newValue.match(/#(\w[\w-]*)([, ])$/)
     if (match) {
       const newTag = match[1]
       const nextTags = [...new Set([...tags, newTag])]

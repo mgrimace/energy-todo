@@ -38,7 +38,7 @@ export default function TaskInput({ onAdd, disabled, syncedEnergy, syncedTag }) 
   const submit = async (event) => {
     event.preventDefault()
     // Defensively confirm any trailing #tag (e.g. + button click while mid-tag)
-    const trailingMatch = title.match(/#(\w+)$/)
+    const trailingMatch = title.match(/#(\w[\w-]*)$/)
     const cleanTitle = trailingMatch
       ? title.slice(0, -trailingMatch[0].length).trim()
       : title.trim()
@@ -68,7 +68,7 @@ export default function TaskInput({ onAdd, disabled, syncedEnergy, syncedTag }) 
   const handleChange = (event) => {
     const newValue = event.target.value
     // Confirm #word when followed by , or space
-    const match = newValue.match(/#(\w+)([, ])$/)
+    const match = newValue.match(/#(\w[\w-]*)([, ])$/)
     if (match) {
       setConfirmedTags(prev => [...prev, match[1]])
       setTitle(newValue.slice(0, -match[0].length))
@@ -79,7 +79,7 @@ export default function TaskInput({ onAdd, disabled, syncedEnergy, syncedTag }) 
 
   const handleKeyDown = (event) => {
     if (event.key === 'Enter') {
-      const match = title.match(/#(\w+)$/)
+      const match = title.match(/#(\w[\w-]*)$/)
       if (match) {
         // Mid-tag: confirm the tag, do not submit
         event.preventDefault()
