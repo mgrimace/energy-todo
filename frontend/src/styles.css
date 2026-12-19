@@ -24,25 +24,19 @@
   initial-value: transparent;
 }
 
-@property --page-tint-start {
+@property --band-start {
   syntax: '<color>';
   inherits: false;
   initial-value: transparent;
 }
 
-@property --page-tint-mid {
+@property --band-mid {
   syntax: '<color>';
   inherits: false;
   initial-value: transparent;
 }
 
-@property --page-tint-end {
-  syntax: '<color>';
-  inherits: false;
-  initial-value: transparent;
-}
-
-@property --page-tint-edge {
+@property --band-end {
   syntax: '<color>';
   inherits: false;
   initial-value: transparent;
@@ -134,7 +128,6 @@
   --tint-from: var(--tint-neutral);
   --tint-via: var(--tint-neutral);
   --tint-to: var(--tint-neutral);
-  --page-tint-height: 0px;
   --size-tint-slider-width: 5rem;
   --size-tint-slider-thumb: 12px;
   --size-tint-slider-track: 2px;
@@ -175,33 +168,42 @@ body {
   margin: 0;
   font-family: var(--font-family-base);
   background: var(--color-bg);
-  background-image:
-    linear-gradient(var(--page-tint-edge), var(--page-tint-edge)),
-    linear-gradient(to right, var(--page-tint-start), var(--page-tint-mid), var(--page-tint-end));
-  background-size: 100% var(--page-tint-line, var(--border-hairline)), 100% var(--page-tint-height);
-  background-position: 0 calc(var(--page-tint-height) - var(--page-tint-line, var(--border-hairline))), 0 0;
-  background-repeat: no-repeat;
   color: var(--color-text);
-  transition: var(--transition-theme),
-              --page-tint-start var(--motion-standard),
-              --page-tint-mid var(--motion-standard),
-              --page-tint-end var(--motion-standard),
-              --page-tint-edge var(--motion-standard);
+  transition: var(--transition-theme);
+}
 
-  --page-tint-start: var(--tint-from);
-  --page-tint-mid: var(--tint-via);
-  --page-tint-end: var(--tint-to);
-  --page-tint-edge: var(--ui-line);
+/* The tinted header: a real block whose bottom border is the rule that the active tab opens onto.
+   Tab and rule are laid out by the browser, so they share one edge at every display scale. */
+.band {
+  background: linear-gradient(to right, var(--band-start), var(--band-mid), var(--band-end));
+  border-bottom: var(--border-hairline) solid var(--ui-line);
+  padding-top: calc(var(--spacing-2xl) + env(safe-area-inset-top, 0px));
+  --band-start: var(--tint-from);
+  --band-mid: var(--tint-via);
+  --band-end: var(--tint-to);
+  transition: var(--transition-theme),
+              --band-start var(--motion-standard),
+              --band-mid var(--motion-standard),
+              --band-end var(--motion-standard);
+}
+
+/* The centred reading column shared by the band and the page below it. */
+.column {
+  max-width: var(--max-content-width);
+  margin-inline: auto;
+  padding-inline: var(--spacing-lg);
 }
 
 /* Classic (space-taking) scrollbars shrink the page, so the centred column used to jump sideways by half the
    scrollbar's width whenever a tab's list was long enough to scroll (All) and then wasn't (Low, Medium, High,
-   Done). While the scrollbar is present, pad the left by its width so the column always stays centred on the
-   full window. The body keeps its full width, so the tint band is not cut short (scrollbar-gutter would leave
-   an untinted strip). The padding is 0 with overlay scrollbars and when there is no scrollbar. Narrower
-   windows use the fluid layout, where nothing is centred, so they are left alone. */
+   Done). While the scrollbar is present, push the column right by half its width so it stays centred on the
+   full window. The band is a plain full-width block, so its tint is never cut short. The shift is 0 with
+   overlay scrollbars and when there is no scrollbar. Narrower windows use the fluid layout, where nothing is
+   centred, so they are left alone. */
 @media (min-width: 960px) {
-  body { padding-left: calc(100vw - 100%); }
+  .column {
+    margin-inline: calc((100% - min(100%, var(--max-content-width))) / 2 + (100vw - 100%) / 2) 0;
+  }
 }
 
 :root[data-energy-filter='low']    { --tint-from: var(--tint-low);    --tint-via: var(--tint-low);    --tint-to: var(--tint-low); }
@@ -239,16 +241,12 @@ body {
   border-color: var(--color-accent-strong);
 }
 
-.app {
-  max-width: var(--max-content-width);
-  margin: 0 auto;
-  padding: calc(var(--spacing-2xl) + env(safe-area-inset-top, 0px)) var(--spacing-lg) var(--spacing-2xl);
-}
-
 main {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-lg);
+  padding-top: var(--spacing-lg);
+  padding-bottom: var(--spacing-2xl);
 }
 
 /* ================= Layout & Header ================ */
@@ -434,7 +432,6 @@ main {
 }
 
 .list-area {
-  order: 3;
   min-width: 0;
 }
 
@@ -669,7 +666,6 @@ main {
   border: 0;
   padding: 0 0 var(--spacing-sm) var(--spacing-xl);
   flex-wrap: wrap;
-  order: 2;
 }
 
 .task-input[data-energy='low']    { --task-energy-accent: var(--energy-low-accent);    --task-energy-bg: var(--energy-low-bg);    --task-energy-text: var(--energy-low-text); }
@@ -921,15 +917,6 @@ main {
 .card.energy-high .cmd-tag-token  { color: var(--energy-high-text); }
 
 /* ================= Filter & Search Controls ================ */
-.list-controls {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-  width: 100%;
-  align-items: stretch;
-  position: relative;
-  order: 1;
-}
 
 .filter-row {
   display: flex;
@@ -966,7 +953,6 @@ main {
   overflow-clip-margin: var(--radius-sm);
   scroll-snap-type: x proximity;
   position: relative;
-  border-bottom: var(--border-hairline) solid transparent; /* the page edge supplies the visible rule */
   margin-left: 0;
   padding-left: 0;
   padding-right: 0;
@@ -1032,8 +1018,8 @@ main {
   position: relative;
   z-index: 2;
   padding-bottom: calc(2 * var(--border-hairline)); /* balance the top border and divider overlap */
-  margin-bottom: calc(-1 * var(--border-hairline)); /* compensates for track's border-bottom */
-  height: calc(100% + var(--border-hairline)); /* compensates for track's border-bottom */
+  margin-bottom: calc(-1 * var(--border-hairline)); /* sit over the rule's row */
+  height: calc(100% + var(--border-hairline));
 }
 
 .filter-pill-button:focus-visible .filter-pill-chip {
@@ -1099,33 +1085,19 @@ main {
   justify-content: flex-start;
 }
 
-/* Rounded borders join the selected tabs to the rule without gradient masks.
-   Clipping at the container's bottom edge keeps the joins from landing a device
-   pixel below the rule at fractional display scales. */
-.task-title-row {
-  clip-path: inset(-1em -100vw 0 -1em); /* wide right inset keeps the input rule's extension under the tag column */
-}
-
-.filter-pill-track {
-  clip-path: inset(-1em -1em var(--tab-clip-bottom, 0px) -1em);
-}
-
-.search {
-  clip-path: inset(-1em -1em var(--search-clip-bottom, 0px) -1em);
-}
-
-/* Extend the selected tab's fill a hairline past its box; the clip above trims it, so it only covers the rule at any pixel snapping. */
+/* Tabs that open onto a rule. The active tab is an ordinary box that overlaps the rule's row by its own
+   height (margin-bottom: -1px), so tab and rule share one layout edge. Each outer corner flares into the
+   rule with one small box whose border is a quarter circle: a real rounded border, so its thickness and
+   anti-aliasing match every other line at any display scale. Its shadow fills the sliver between the curve
+   and the tab with the page colour. */
 :is(.task-position-tab.is-active .task-position-chip,
     .filter-pill-button.is-active .filter-pill-chip,
     .search:focus-within .search-chip,
     .search[data-has-value='true'] .search-chip) {
-  box-shadow: 0 var(--border-hairline) 0 var(--color-bg);
-}
-
-/* Keep the keyboard focus ring uncropped. */
-.task-title-row:has(.task-position-tab:focus-visible),
-.filter-pill-track:has(.filter-pill-button:focus-visible) {
-  clip-path: none;
+  --flare-line: var(--tab-line, var(--ui-line));
+  /* Chrome draws its 1px rule at a fraction of a device pixel at some scales; let the tab's page-coloured
+     fill reach below it (that space is page-coloured anyway), so no sliver of the rule shows under the tab. */
+  box-shadow: 0 calc(2 * var(--border-hairline)) 0 var(--color-bg);
 }
 
 :is(.task-position-tab.is-active .task-position-chip,
@@ -1139,17 +1111,12 @@ main {
   content: '';
   position: absolute;
   bottom: 0;
+  box-sizing: border-box;
   width: var(--radius-sm);
   height: var(--radius-sm);
-  border: 0 solid;
-  border-color: var(--tab-line, var(--ui-line));
-  clip-path: inset(0);
+  border: 0 solid var(--flare-line);
+  border-bottom-width: var(--border-hairline);
   pointer-events: none;
-}
-
-.task-position-tab.is-active .task-position-chip::before,
-.task-position-tab.is-active .task-position-chip::after {
-  bottom: calc(-1 * var(--border-hairline));
 }
 
 :is(.task-position-tab.is-active .task-position-chip,
@@ -1158,9 +1125,8 @@ main {
     .search[data-has-value='true'] .search-chip)::before {
   right: 100%;
   border-right-width: var(--border-hairline);
-  border-bottom-width: var(--border-hairline);
   border-bottom-right-radius: var(--radius-sm);
-  box-shadow: calc(var(--radius-sm) / 2) calc(var(--radius-sm) / 2) 0 var(--border-hairline) var(--color-bg);
+  box-shadow: 2px 2px 0 2px var(--color-bg);
 }
 
 :is(.task-position-tab.is-active .task-position-chip,
@@ -1169,9 +1135,14 @@ main {
     .search[data-has-value='true'] .search-chip)::after {
   left: 100%;
   border-left-width: var(--border-hairline);
-  border-bottom-width: var(--border-hairline);
   border-bottom-left-radius: var(--radius-sm);
-  box-shadow: calc(var(--radius-sm) / -2) calc(var(--radius-sm) / 2) 0 var(--border-hairline) var(--color-bg);
+  box-shadow: -2px 2px 0 2px var(--color-bg);
+}
+
+/* The sooner/later chip keeps a transparent bottom border, so its padding box ends a hairline early. */
+.task-position-tab.is-active .task-position-chip::before,
+.task-position-tab.is-active .task-position-chip::after {
+  bottom: calc(-1 * var(--border-hairline));
 }
 
 .search-icon {
@@ -1257,7 +1228,6 @@ main {
   justify-content: center;
   align-items: flex-start;
   gap: var(--spacing-sm);
-  margin-top: var(--spacing-xs);
 }
 
 .tag-filter-icon {
@@ -1414,18 +1384,22 @@ button.tag-filter-label:focus-visible {
    shrinks to make room (the container width is unchanged). Below 900px none of this applies. The
    column only exists while there are tags, so :has() collapses back to the single column otherwise. */
 @media (min-width: 900px) {
-  .app:has(.tag-filter) {
+  /* Same two-column template in the band (title row, then tabs + header controls) and in main
+     (task entry + list, with the tag filter beside them). */
+  .app:has(.tag-filter) .band-column,
+  .app:has(.tag-filter) > main {
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--size-tag-column);
-    /* A long tag column grows the list row, not the task-entry row. */
-    grid-template-rows: auto auto auto 1fr;
     column-gap: var(--spacing-2xl);
     row-gap: var(--spacing-lg);
     align-items: start;
   }
 
+  /* A long tag column grows the list row, not the task-entry row. */
+  .app:has(.tag-filter) > main { grid-template-rows: auto 1fr; }
+
   /* Header: the title keeps the top row; its controls move into the tab row, after Search */
-  .app:has(.tag-filter) > .top-header { display: contents; }
+  .app:has(.tag-filter) .top-header { display: contents; }
 
   .app:has(.tag-filter) .top-header h1 {
     grid-column: 1 / -1;
@@ -1442,53 +1416,34 @@ button.tag-filter-label:focus-visible {
     display: flex;
     justify-content: space-between;
     gap: 0;
-    /* main spans this grid cell too (and comes later in the DOM), so lift the controls above it or it can
-       swallow their clicks. Uses the dropdown level so the theme menu still layers as before. */
     position: relative;
-    z-index: var(--z-dropdown);
+    z-index: var(--z-dropdown); /* keeps the theme menu above the list below the band */
     /* Sit on the tab labels' baseline rather than the row's centre: the icons end where the text of
        "Search" / "Medium" ends (measured with Atkinson Hyperlegible). A visual nudge only, so the row
        height and the tabs don't move. */
-    top: calc(var(--spacing-sm) / -2);
+    top: calc(var(--spacing-sm) / -2 + var(--border-hairline) / 2); /* + half the rule row the tab row no longer contains */
   }
 
-  /* main shares the page grid so its tab row and the header controls stay aligned. */
-  .app:has(.tag-filter) > main {
-    grid-column: 1 / -1;
-    grid-row: 2 / span 3;
-    display: grid;
-    grid-template-columns: subgrid;
-    grid-template-rows: subgrid;
-    gap: var(--spacing-lg) var(--spacing-2xl);
-  }
+  .app:has(.tag-filter) .band-column > .filter-row { grid-column: 1; grid-row: 2; }
+  .app:has(.tag-filter) .task-input { grid-column: 1; grid-row: 1; align-self: start; }
+  .app:has(.tag-filter) .list-area { grid-column: 1; grid-row: 2; }
 
-  .app:has(.tag-filter) .list-controls { display: contents; }
-  .app:has(.tag-filter) .list-controls > .filter-row:not(.tag-filter) { grid-column: 1; grid-row: 1; }
-  .app:has(.tag-filter) .task-input { grid-column: 1; grid-row: 2; align-self: start; }
-  .app:has(.tag-filter) .list-area { grid-column: 1; grid-row: 3; }
-
+  /* One long rule, drawn once: the task input's row extends through the column gap and under the tag column
+     (its content stays in the first column), so its own bottom border, in its own focus colour, is the whole
+     line. There is no second piece to line up. The tag column sits above it so its header stays clickable. */
   .app:has(.tag-filter) .task-title-row {
-    position: relative;
+    margin-right: calc(-1 * (var(--spacing-2xl) + var(--size-tag-column)));
+    padding-right: calc(var(--spacing-2xl) + var(--size-tag-column));
   }
 
-  /* Carry the input rule through the column gap and over the tag rule, including its focus color. */
-  .app:has(.tag-filter) .task-title-row::after {
-    content: '';
-    position: absolute;
-    left: 100%;
-    bottom: calc(-1 * var(--border-hairline));
-    width: calc(var(--spacing-2xl) + var(--size-tag-column));
-    border-bottom: inherit;
-    z-index: 1;
-    pointer-events: none;
-  }
+  .tag-filter { z-index: 1; }
 
   /* Column starts on the task input's row and stays in view while the list scrolls */
   .tag-filter {
     --tag-header-height: calc(var(--line-height-task) * var(--font-size-input) + 2 * var(--spacing-xs));
     --tag-subdued: color-mix(in srgb, var(--color-text-muted) 70%, transparent); /* ~4.8:1; --text-dim is ~3:1 */
     grid-column: 2;
-    grid-row: 2 / span 2;
+    grid-row: 1 / span 2;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-content: start;
@@ -1532,7 +1487,7 @@ button.tag-filter-label:focus-visible {
     justify-content: flex-start;
     gap: var(--spacing-2xs);
     padding-top: calc(var(--spacing-md) + var(--spacing-xl)); /* align with the first task title */
-    border-top: var(--border-hairline) solid var(--color-border);
+    border-top: var(--border-hairline) solid transparent; /* keeps the row height; the input's rule is the line */
   }
 
   .tag-filter-chip {
@@ -2628,8 +2583,12 @@ button.energy-badge:focus-visible {
 }
 
 @media (min-width: 720px) {
-  .app {
-    padding: var(--spacing-2xl);
+  .column {
+    padding-inline: var(--spacing-2xl);
+  }
+
+  .band {
+    padding-top: var(--spacing-2xl);
   }
 
   .task-input {

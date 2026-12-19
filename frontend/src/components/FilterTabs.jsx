@@ -13,7 +13,6 @@ const TAB_CONFIG = [
 export default function FilterTabs({ filter, setFilter, search, onSearchChange }) {
   const tabRefs = React.useRef([])
   const searchInputRef = React.useRef(null)
-  const trackRef = React.useRef(null)
   const selectedIndex = Math.max(0, TAB_CONFIG.findIndex(tab => tab.key === filter))
   const [focusIndex, setFocusIndex] = React.useState(selectedIndex)
   const activeTab = TAB_CONFIG[selectedIndex]
@@ -29,43 +28,6 @@ export default function FilterTabs({ filter, setFilter, search, onSearchChange }
       delete root.dataset.filterKey
     }
   }, [activeTab.tone, activeTab.key])
-
-  React.useLayoutEffect(() => {
-    const root = document.documentElement
-    const track = trackRef.current
-    if (!track) return undefined
-
-    const syncTintHeight = () => {
-      const dpr = window.devicePixelRatio || 1
-      // Borders snap to whole device pixels; match that so the page rule isn't a pixel thicker at fractional scales.
-      const line = Math.max(1, Math.floor(dpr)) / dpr
-      const trackBottom = track.getBoundingClientRect().bottom + window.scrollY
-      const bottom = Math.round(trackBottom * dpr) / dpr
-      // The tab joins are clipped at the same whole-pixel edge the rule ends on, so neither blends into a partial row.
-      root.style.setProperty('--tab-clip-bottom', `${trackBottom - bottom}px`)
-      const search = track.closest('.filter-row')?.querySelector('.search')
-      const searchBottom = search ? search.getBoundingClientRect().bottom + window.scrollY : trackBottom
-      root.style.setProperty('--search-clip-bottom', `${searchBottom - bottom}px`)
-      root.style.setProperty('--page-tint-height', `${bottom}px`)
-      root.style.setProperty('--page-tint-line', `${line}px`)
-    }
-
-    syncTintHeight()
-    const observer = new ResizeObserver(syncTintHeight)
-    observer.observe(document.body)
-    observer.observe(track)
-    window.addEventListener('resize', syncTintHeight)
-    document.fonts?.ready.then(syncTintHeight)
-
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', syncTintHeight)
-      root.style.removeProperty('--page-tint-height')
-      root.style.removeProperty('--page-tint-line')
-      root.style.removeProperty('--tab-clip-bottom')
-      root.style.removeProperty('--search-clip-bottom')
-    }
-  }, [])
 
   React.useEffect(() => {
     setFocusIndex(selectedIndex)
@@ -111,7 +73,7 @@ export default function FilterTabs({ filter, setFilter, search, onSearchChange }
 
   return (
     <div className="filter-row">
-      <div ref={trackRef} className="filter-pill-track">
+      <div className="filter-pill-track">
         <div className="filter-pill" role="tablist" aria-label="Filter todos by energy state">
           {TAB_CONFIG.map((tab, index) => {
             const isActive = filter === tab.key

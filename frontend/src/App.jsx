@@ -220,10 +220,17 @@ export default function App() {
 
   return (
     <div className="app">
-      <Header />
+      {/* The tinted band is a real block: its bottom border is the rule the active tab opens onto. */}
+      <div className="band">
+        <div className="column band-column">
+          <Header />
+          <FilterTabs filter={filter} setFilter={setFilter} search={search} onSearchChange={setSearch} />
+        </div>
+      </div>
       <p className="sr-only" role="status">{announcement}</p>
 
-      <main>
+      <main className="column">
+        <TagFilter todos={todos} filter={filter} tagFilter={tagFilter} setTagFilter={setTagFilter} />
         <TaskInput
           disabled={loading}
           syncedEnergy={syncedEnergy}
@@ -233,10 +240,6 @@ export default function App() {
           }}
         />
 
-        <div className="list-controls">
-          <FilterTabs filter={filter} setFilter={setFilter} search={search} onSearchChange={setSearch} />
-          <TagFilter todos={todos} filter={filter} tagFilter={tagFilter} setTagFilter={setTagFilter} />
-        </div>
         <div className="list-area">
           {loading ? (
             <p className="muted">Loading...</p>
