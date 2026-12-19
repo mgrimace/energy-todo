@@ -53,6 +53,7 @@ Run these before merging:
 - `cargo check --manifest-path backend/Cargo.toml`
 - `cargo clippy --manifest-path backend/Cargo.toml -- -D warnings`
 - `npm run build --prefix frontend`
+- `npm test --prefix tests` (unit tests and the display-scale checks; setup is in `tests/README.md`)
 
 ## Release checklist
 

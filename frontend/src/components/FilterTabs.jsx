@@ -94,7 +94,7 @@ export default function FilterTabs({ filter, setFilter, search, onSearchChange }
                 onKeyDown={event => handleTabKeyDown(event, index, tab.key)}
                 onClick={() => setFilter(tab.key)}
               >
-                <span className="filter-pill-chip">
+                <span className="filter-pill-chip tab-chip">
                   {tab.shortLabel ? (
                     <>
                       <span className="filter-pill-label-full">{tab.label}</span>
@@ -110,7 +110,7 @@ export default function FilterTabs({ filter, setFilter, search, onSearchChange }
         </div>
 
         <label className="search" htmlFor="task-search" data-has-value={search ? 'true' : undefined}>
-          <span className="search-chip">
+          <span className="search-chip tab-chip">
             <MagnifyingGlassIcon className="search-icon" weight="regular" aria-hidden="true" />
             <span className="search-prefix" aria-hidden="true">/</span>
             <input

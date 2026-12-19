@@ -154,7 +154,7 @@ export default function TaskInput({ onAdd, disabled, syncedEnergy, syncedTag }) 
                 title="Add to top of list (sooner)"
                 disabled={disabled}
               >
-                <span className="task-position-chip">
+                <span className="task-position-chip tab-chip">
                   <CaretUpIcon className="task-position-icon" size={16} weight="bold" aria-hidden="true" />
                   <span className="task-position-label">sooner</span>
                 </span>
@@ -169,7 +169,7 @@ export default function TaskInput({ onAdd, disabled, syncedEnergy, syncedTag }) 
                 title="Add to bottom of list (later)"
                 disabled={disabled}
               >
-                <span className="task-position-chip">
+                <span className="task-position-chip tab-chip">
                   <CaretDownIcon className="task-position-icon" size={16} weight="bold" aria-hidden="true" />
                   <span className="task-position-label">later</span>
                 </span>

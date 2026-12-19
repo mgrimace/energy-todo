@@ -880,6 +880,9 @@ main {
   margin-bottom: calc(-1 * var(--border-hairline));
   height: calc(var(--size-chip-height) + 2 * var(--border-hairline));
   position: relative;
+  --flare: block;
+  --flare-bottom: calc(-1 * var(--border-hairline)); /* its transparent bottom border puts the padding box a hairline high */
+  box-shadow: var(--tab-cover);
 }
 
 .task-title-row:focus-within .task-position-tab.is-active .task-position-chip {
@@ -1020,6 +1023,8 @@ main {
   padding-bottom: calc(2 * var(--border-hairline)); /* balance the top border and divider overlap */
   margin-bottom: calc(-1 * var(--border-hairline)); /* sit over the rule's row */
   height: calc(100% + var(--border-hairline));
+  --flare: block;
+  box-shadow: var(--tab-cover);
 }
 
 .filter-pill-button:focus-visible .filter-pill-chip {
@@ -1083,34 +1088,29 @@ main {
   height: calc(var(--size-chip-height) + var(--border-hairline));
   margin-bottom: calc(-1 * var(--border-hairline));
   justify-content: flex-start;
+  --flare: block;
+  box-shadow: var(--tab-cover);
 }
 
-/* Tabs that open onto a rule. The active tab is an ordinary box that overlaps the rule's row by its own
-   height (margin-bottom: -1px), so tab and rule share one layout edge. Each outer corner flares into the
-   rule with one small box whose border is a quarter circle: a real rounded border, so its thickness and
-   anti-aliasing match every other line at any display scale. Its shadow fills the sliver between the curve
-   and the tab with the page colour. */
-:is(.task-position-tab.is-active .task-position-chip,
-    .filter-pill-button.is-active .filter-pill-chip,
-    .search:focus-within .search-chip,
-    .search[data-has-value='true'] .search-chip) {
+/* Tabs that open onto a rule. Every tab chip owns its flares, hidden until that tab's own "active" rule
+   sets --flare: block (and --tab-cover). The active tab is an ordinary box that overlaps the rule's row by one
+   hairline, so tab and rule share one layout edge. Each outer corner flares into the rule with one small box
+   whose border is a quarter circle: a real rounded border, so its thickness and anti-aliasing match every
+   other line. Its shadow fills the sliver between the curve and the tab with the page colour. */
+.tab-chip {
+  --flare: none;
   --flare-line: var(--tab-line, var(--ui-line));
-  /* Chrome draws its 1px rule at a fraction of a device pixel at some scales; let the tab's page-coloured
-     fill reach below it (that space is page-coloured anyway), so no sliver of the rule shows under the tab. */
-  box-shadow: 0 calc(2 * var(--border-hairline)) 0 var(--color-bg);
+  /* Chrome draws its 1px rule at a fraction of a device pixel at some scales; the tab's page-coloured fill
+     reaches below it (that space is page-coloured anyway), so no sliver of the rule shows under the tab. */
+  --tab-cover: 0 calc(2 * var(--border-hairline)) 0 var(--color-bg);
 }
 
-:is(.task-position-tab.is-active .task-position-chip,
-    .filter-pill-button.is-active .filter-pill-chip,
-    .search:focus-within .search-chip,
-    .search[data-has-value='true'] .search-chip)::before,
-:is(.task-position-tab.is-active .task-position-chip,
-    .filter-pill-button.is-active .filter-pill-chip,
-    .search:focus-within .search-chip,
-    .search[data-has-value='true'] .search-chip)::after {
+.tab-chip::before,
+.tab-chip::after {
   content: '';
+  display: var(--flare);
   position: absolute;
-  bottom: 0;
+  bottom: var(--flare-bottom, 0);
   box-sizing: border-box;
   width: var(--radius-sm);
   height: var(--radius-sm);
@@ -1119,30 +1119,18 @@ main {
   pointer-events: none;
 }
 
-:is(.task-position-tab.is-active .task-position-chip,
-    .filter-pill-button.is-active .filter-pill-chip,
-    .search:focus-within .search-chip,
-    .search[data-has-value='true'] .search-chip)::before {
+.tab-chip::before {
   right: 100%;
   border-right-width: var(--border-hairline);
   border-bottom-right-radius: var(--radius-sm);
   box-shadow: 2px 2px 0 2px var(--color-bg);
 }
 
-:is(.task-position-tab.is-active .task-position-chip,
-    .filter-pill-button.is-active .filter-pill-chip,
-    .search:focus-within .search-chip,
-    .search[data-has-value='true'] .search-chip)::after {
+.tab-chip::after {
   left: 100%;
   border-left-width: var(--border-hairline);
   border-bottom-left-radius: var(--radius-sm);
   box-shadow: -2px 2px 0 2px var(--color-bg);
-}
-
-/* The sooner/later chip keeps a transparent bottom border, so its padding box ends a hairline early. */
-.task-position-tab.is-active .task-position-chip::before,
-.task-position-tab.is-active .task-position-chip::after {
-  bottom: calc(-1 * var(--border-hairline));
 }
 
 .search-icon {
@@ -1379,15 +1367,15 @@ button.tag-filter-label:focus-visible {
   button.tag-filter-label:hover { text-decoration: none; }
 }
 
-/* Desktop (>= 900px, mirrored by WIDE_QUERY in TagFilter.jsx): the right-hand side becomes one column
-   shared by the tag filter and the header controls (in the tab row). The list
-   shrinks to make room (the container width is unchanged). Below 900px none of this applies. The
-   column only exists while there are tags, so :has() collapses back to the single column otherwise. */
+/* Desktop (>= 900px, mirrored by WIDE_QUERY in TagFilter.jsx): the right-hand side is one fixed column shared
+   by the tag filter and the header controls (in the tab row). The list shrinks to make room (the container
+   width is unchanged). The column is always there on desktop, with or without tags, so the layout never
+   shifts. Below 900px none of this applies. */
 @media (min-width: 900px) {
   /* Same two-column template in the band (title row, then tabs + header controls) and in main
      (task entry + list, with the tag filter beside them). */
-  .app:has(.tag-filter) .band-column,
-  .app:has(.tag-filter) > main {
+  .app .band-column,
+  .app > main {
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--size-tag-column);
     column-gap: var(--spacing-2xl);
@@ -1396,19 +1384,19 @@ button.tag-filter-label:focus-visible {
   }
 
   /* A long tag column grows the list row, not the task-entry row. */
-  .app:has(.tag-filter) > main { grid-template-rows: auto 1fr; }
+  .app > main { grid-template-rows: auto 1fr; }
 
   /* Header: the title keeps the top row; its controls move into the tab row, after Search */
-  .app:has(.tag-filter) .top-header { display: contents; }
+  .app .top-header { display: contents; }
 
-  .app:has(.tag-filter) .top-header h1 {
+  .app .top-header h1 {
     grid-column: 1 / -1;
     grid-row: 1;
     justify-self: start;
     padding: var(--spacing-sm) 0 var(--spacing-md); /* the header's own padding, now that it is display: contents */
   }
 
-  .app:has(.tag-filter) .header-actions {
+  .app .header-actions {
     --size-tint-slider-width: 4rem; /* three controls have to fit the column */
     grid-column: 2;
     grid-row: 2;
@@ -1424,22 +1412,22 @@ button.tag-filter-label:focus-visible {
     top: calc(var(--spacing-sm) / -2 + var(--border-hairline) / 2); /* + half the rule row the tab row no longer contains */
   }
 
-  .app:has(.tag-filter) .band-column > .filter-row { grid-column: 1; grid-row: 2; }
-  .app:has(.tag-filter) .task-input { grid-column: 1; grid-row: 1; align-self: start; }
-  .app:has(.tag-filter) .list-area { grid-column: 1; grid-row: 2; }
+  .app .band-column > .filter-row { grid-column: 1; grid-row: 2; }
+  .app .task-input { grid-column: 1; grid-row: 1; align-self: start; }
+  .app .list-area { grid-column: 1; grid-row: 2; }
 
   /* One long rule, drawn once: the task input's row extends through the column gap and under the tag column
      (its content stays in the first column), so its own bottom border, in its own focus colour, is the whole
      line. There is no second piece to line up. The tag column sits above it so its header stays clickable. */
-  .app:has(.tag-filter) .task-title-row {
+  .app .task-title-row {
     margin-right: calc(-1 * (var(--spacing-2xl) + var(--size-tag-column)));
     padding-right: calc(var(--spacing-2xl) + var(--size-tag-column));
   }
 
-  .tag-filter { z-index: 1; }
-
-  /* Column starts on the task input's row and stays in view while the list scrolls */
+  /* Column starts on the task input's row and stays in view while the list scrolls. It sits above the task
+     input's long rule so its header stays clickable. */
   .tag-filter {
+    z-index: 1;
     --tag-header-height: calc(var(--line-height-task) * var(--font-size-input) + 2 * var(--spacing-xs));
     --tag-subdued: color-mix(in srgb, var(--color-text-muted) 70%, transparent); /* ~4.8:1; --text-dim is ~3:1 */
     grid-column: 2;

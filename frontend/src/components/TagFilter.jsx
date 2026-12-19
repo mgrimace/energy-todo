@@ -43,7 +43,8 @@ const useIsWide = () => {
 export default function TagFilter({ todos, filter, tagFilter, setTagFilter }) {
   const [expanded, setExpanded] = React.useState(false)
   const lastTapRef = React.useRef(null)
-  const maxCollapsed = useIsWide() ? MAX_COLLAPSED_COLUMN : MAX_COLLAPSED_ROW
+  const wide = useIsWide()
+  const maxCollapsed = wide ? MAX_COLLAPSED_COLUMN : MAX_COLLAPSED_ROW
 
   // Order is global (stable while switching energy tabs); counts are
   // contextual (what you'd actually get if you picked that tag now).
@@ -74,7 +75,9 @@ export default function TagFilter({ todos, filter, tagFilter, setTagFilter }) {
     })
   }, [stats, setTagFilter])
 
-  if (stats.length === 0) return null
+  // Desktop always shows the header: its column is reserved either way, so the layout never changes. On narrow
+  // screens the filter is an extra row, so it only appears once there is something to filter by.
+  if (stats.length === 0 && !wide) return null
 
   const { mode, keys } = tagFilter
   const hasFilter = keys.length > 0
@@ -135,7 +138,12 @@ export default function TagFilter({ todos, filter, tagFilter, setTagFilter }) {
       </IconEl>
       <div className="tag-filter-main">
         <LabelEl className="tag-filter-label" {...labelProps}>{labelText}</LabelEl>
-        <div className="tag-filter-list" role="group" aria-label="Filter todos by tag">
+        <div
+          className="tag-filter-list"
+          role="group"
+          aria-label="Filter todos by tag"
+          aria-hidden={stats.length === 0 ? 'true' : undefined}
+        >
           {stats.map((s, index) => {
             const selected = keys.includes(s.key)
             // Selected tags are never tucked behind "+N".

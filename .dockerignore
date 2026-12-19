@@ -4,4 +4,19 @@ backend/target
 frontend/node_modules
 frontend/dist
 energy-data
+
+**/node_modules
+**/dist
+**/target
+
+# tests and their output are never part of the image
+tests
+**/test-results
+**/playwright-report
+
+# OS, editor and patch leftovers
 **/.DS_Store
+**/__MACOSX
+**/*.rej
+**/*.orig
+*.patch

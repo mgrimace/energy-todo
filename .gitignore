@@ -13,6 +13,7 @@ backend/target/
 # Frontend
 frontend/node_modules/
 frontend/dist/
+frontend/tests/
 
 # Runtime data (bind-mounted)
 energy-data/
@@ -30,3 +31,19 @@ yarn-error.log*
 # Development resources
 dev-resources/
 Archive.zip
+tests
+
+# dependencies and build output
+node_modules/
+frontend/dist/
+backend/target/
+
+# test output 
+tests/test-results/
+tests/playwright-report/
+
+# OS, editor and patch leftovers
+.DS_Store
+__MACOSX/
+*.rej
+*.orig
