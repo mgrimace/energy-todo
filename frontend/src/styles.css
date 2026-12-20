@@ -786,9 +786,7 @@ main {
     background: color-mix(in srgb, var(--task-energy-bg, var(--color-surface-muted)) 60%, transparent);
     border-radius: var(--radius-xs);
     padding-inline: var(--spacing-xs);
-    padding-bottom: 0;
     margin-inline: calc(-1 * var(--spacing-xs));
-    margin-bottom: var(--spacing-xs);
   }
 }
 
