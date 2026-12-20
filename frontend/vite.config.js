@@ -19,7 +19,6 @@ export default defineConfig({
           }
         ]
       },
-      includeAssets: ['favicon.svg', 'robots.txt'],
       manifest: {
         name: 'Energy Todo',
         short_name: 'EnergyTodo',

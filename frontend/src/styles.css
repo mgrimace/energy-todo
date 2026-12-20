@@ -75,7 +75,6 @@
   --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 8px;
-  --radius-lg: 12px;
   --radius-pill: 999px;
 
   /* ========== DIMENSION TOKENS ========== */
@@ -99,7 +98,6 @@
 
   --motion-fast: 120ms ease-out;
   --motion-standard: 150ms ease;
-  --motion-swipe: 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --transition-theme: background-color 150ms ease, color 150ms ease;
 
@@ -954,15 +952,7 @@ main {
   width: 100%;
   overflow-x: clip;
   overflow-clip-margin: var(--radius-sm);
-  scroll-snap-type: x proximity;
   position: relative;
-  margin-left: 0;
-  padding-left: 0;
-  padding-right: 0;
-}
-
-.filter-pill-track::-webkit-scrollbar {
-  display: none;
 }
 
 .filter-pill-button {
@@ -971,7 +961,6 @@ main {
   min-width: 0;
   min-height: var(--filter-control-height);
   padding: 0 var(--spacing-xs);
-  padding-bottom: 0;
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -980,7 +969,6 @@ main {
   align-items: center;
   justify-content: center;
   position: relative;
-  scroll-snap-align: start;
   transition: border-color var(--motion-standard), color var(--motion-standard);
 }
 
@@ -998,7 +986,6 @@ main {
   width: 100%;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   border: none;
-  border-color: transparent;
   background: transparent;
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
