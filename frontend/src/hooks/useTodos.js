@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import axios from 'axios'
+import { api } from '../lib/api.js'
 
 const SSE_RECONNECT_MS = 3_000
 const SSE_LIVENESS_MS = 35_000
@@ -63,8 +63,8 @@ export default function useTodos() {
   const loadTodos = useCallback(async (silent = false) => {
     if (!silent) setLoading(true)
     try {
-      const res = await axios.get('/api/todos', { headers: { 'Cache-Control': 'no-store' } })
-      setTodos(Array.isArray(res.data) ? res.data : [])
+      const data = await api.get('/api/todos', { cache: 'no-store' })
+      setTodos(Array.isArray(data) ? data : [])
     } catch (e) {
       if (import.meta.env.DEV) console.error(e)
     } finally {
@@ -236,8 +236,7 @@ export default function useTodos() {
     setTodos(prev => placeInActive(prev, optimisticTodo))
 
     try {
-      const res = await axios.post('/api/todos', body)
-      const createdTodo = res.data
+      const createdTodo = await api.post('/api/todos', body)
 
       // Read the ids inside the updater: React may run it later, not immediately.
       const activeIds = await new Promise(resolve => {
@@ -255,7 +254,7 @@ export default function useTodos() {
       // Server-side creation defaults ordering by energy; enforce the
       // user's chosen placement explicitly so it persists across refresh/SSE.
       try {
-        await axios.post('/api/todos/reorder', { active_ids: activeIds })
+        await api.post('/api/todos/reorder', { active_ids: activeIds })
       } catch (error) {
         if (import.meta.env.DEV) console.error(error)
       }
@@ -278,8 +277,7 @@ export default function useTodos() {
     })
 
     try {
-      const res = await axios.patch(`/api/todos/${id}`, payload)
-      const updatedTodo = res.data
+      const updatedTodo = await api.patch(`/api/todos/${id}`, payload)
       setTodos(prev => prev.map(todo => (todo.id === id ? updatedTodo : todo)))
       return updatedTodo
     } catch (error) {
@@ -302,8 +300,8 @@ export default function useTodos() {
     })
 
     try {
-      const res = await axios.post('/api/todos/reorder', { active_ids: activeIds, nest })
-      const reordered = Array.isArray(res.data) ? res.data : []
+      const data = await api.post('/api/todos/reorder', { active_ids: activeIds, nest })
+      const reordered = Array.isArray(data) ? data : []
       setTodos(reordered)
       return reordered
     } catch (error) {
@@ -323,7 +321,7 @@ export default function useTodos() {
     })
 
     try {
-      await axios.delete(`/api/todos/${id}`)
+      await api.delete(`/api/todos/${id}`)
       setTodos(prev => unlink(prev, id))
     } catch (error) {
       if (deletedTodo) {

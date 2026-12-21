@@ -18,6 +18,16 @@ const setHairline = () => {
 setHairline()
 window.addEventListener('resize', setHairline)
 
+// Offline support and self-updating (see public/sw.js). Production only: in development the worker would serve
+// stale files. When a new worker takes over, reload once so the page matches it.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  const hadWorker = Boolean(navigator.serviceWorker.controller)
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadWorker) window.location.reload()
+  })
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js', { scope: '/' }))
+}
+
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ThemeProvider>
