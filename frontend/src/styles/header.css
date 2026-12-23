@@ -1,0 +1,199 @@
+/* ================= Layout & Header ================ */
+.top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) 0 var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.top-header h1 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: 0;
+  font-size: var(--font-size-lg);
+  letter-spacing: 0.01em; /* intentional one-off */
+  color: var(--color-text);
+}
+
+.top-header-icon {
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+  display: block;
+}
+
+.header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.tint-slider-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  opacity: min(var(--opacity-faded), var(--ui-opacity));
+  transition: opacity var(--motion-standard);
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.tint-slider-wrap:focus-within {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .tint-slider-wrap:hover {
+    opacity: 1;
+  }
+}
+
+.tint-slider-icon {
+  flex: 0 0 auto;
+  width: var(--size-icon-ui-sm);
+  height: var(--size-icon-ui-sm);
+}
+
+.tint-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--size-tint-slider-width);
+  height: var(--size-tint-slider-thumb);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.tint-slider::-webkit-slider-runnable-track {
+  height: var(--size-tint-slider-track);
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+}
+
+.tint-slider::-moz-range-track {
+  height: var(--size-tint-slider-track);
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+}
+
+.tint-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--size-tint-slider-thumb);
+  height: var(--size-tint-slider-thumb);
+  margin-top: calc((var(--size-tint-slider-track) - var(--size-tint-slider-thumb)) / 2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-text-muted);
+  box-shadow: var(--shadow-thumb);
+}
+
+.tint-slider::-moz-range-thumb {
+  width: var(--size-tint-slider-thumb);
+  height: var(--size-tint-slider-thumb);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-text-muted);
+  box-shadow: var(--shadow-thumb);
+}
+
+.tint-slider-field {
+  display: inline-flex;
+  align-items: center;
+}
+
+.focus-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  color: var(--color-text-muted);
+  opacity: min(var(--opacity-faded), var(--ui-opacity));
+  transition: opacity var(--motion-standard);
+}
+
+.focus-toggle:has(:focus-visible) {
+  opacity: 1;
+}
+
+.focus-toggle .icon-toggle[aria-pressed] {
+  min-width: var(--filter-control-height);
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .focus-toggle:hover {
+    opacity: 1;
+  }
+
+  .focus-toggle .icon-toggle[aria-pressed]:hover {
+    background: transparent;
+  }
+}
+
+.top-header h1,
+.header-actions > :not(.tint-slider-wrap, .focus-toggle),
+.app-footer {
+  opacity: var(--ui-opacity);
+  transition: opacity var(--motion-standard);
+}
+
+.top-header h1:focus-within,
+.header-actions > :not(.tint-slider-wrap, .focus-toggle):focus-within,
+.app-footer:focus-within {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .top-header h1:hover,
+  .header-actions > :not(.tint-slider-wrap, .focus-toggle):hover,
+  .app-footer:hover {
+    opacity: 1;
+  }
+}
+
+.filter-row {
+  --row-opacity: var(--ui-opacity);
+}
+
+.filter-row:focus-within {
+  --row-opacity: 1;
+}
+
+@media (hover: hover) {
+  .filter-row:hover {
+    --row-opacity: 1;
+  }
+}
+
+.filter-pill-chip > *,
+.search-chip > * {
+  opacity: var(--row-opacity);
+  transition: opacity var(--motion-standard);
+}
+
+.list-area {
+  min-width: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.list > * + * {
+  margin-top: var(--spacing-sm);
+}
+
+.list > .stacked-list + .completed-section {
+  margin-top: 0;
+}

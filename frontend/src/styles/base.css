@@ -1,0 +1,248 @@
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap');
+
+@property --ui-dim {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --flow-self {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --flow-top {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --flow-bottom {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --band-start {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+@property --band-mid {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+@property --band-end {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+:root {
+  /* ========== DERIVED & COMPOSITE TOKENS ========== */
+  --text-dim: color-mix(in srgb, var(--color-text-muted) 50%, transparent 50%);
+  --border-subtle: 1px solid var(--color-border);
+  --border-hairline: 1px;
+
+  /* ========== SPACING SYSTEM ========== */
+  --spacing-2xs: 2px;
+  --spacing-xs: 4px;
+  --spacing-sm: 6px;
+  --spacing-md: 10px;
+  --spacing-lg: 14px;
+  --spacing-xl: 20px;
+  --spacing-2xl: 28px;
+
+  /* ========== TYPOGRAPHY SYSTEM ========== */
+  --font-family-base: 'Atkinson Hyperlegible', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.84rem;
+  --font-size-md: 1rem;
+  --font-size-input: 1rem;
+  --font-size-lg: 1.2rem;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-base: 1.3;
+  --line-height-task: 1.4;
+
+  /* ========== BORDER & RADIUS SYSTEM ========== */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+
+  /* ========== DIMENSION TOKENS ========== */
+  --max-content-width: 880px;
+  --size-control-height: 42px;
+  --size-control-padding-inline: var(--spacing-md);
+  --size-chip-height: 28px;
+  --size-checkbox: 14px;
+  --size-icon-sm: 16px;
+  --size-icon-md: 20px;
+  --size-tap-target: 44px;
+  --size-inline-input-min: 24px;
+  --size-tag-pill-min: 20px;
+  --size-tag-max-width: 420px;
+  --size-nest-indent: var(--spacing-xl);
+  --size-drop-line: 2px;
+  --size-tag-column: 184px; /* desktop tag filter column (see Filter & Search Controls) */
+
+  --filter-control-height: var(--size-chip-height);
+  --control-height: var(--size-control-height);
+
+  --motion-fast: 120ms ease-out;
+  --motion-standard: 150ms ease;
+
+  --transition-theme: background-color 150ms ease, color 150ms ease;
+
+  /* ========== OPACITY SYSTEM ========== */
+  --opacity-dim: 0.3;
+  --opacity-muted: 0.35;
+  --opacity-faded: 0.65;
+  --opacity-meta: 0.65;   /* secondary metadata within a card row (tags, energy badge) */
+  --opacity-active: 0.7;
+
+  /* ========== Z-INDEX SCALE ========== */
+  --z-dropdown: 20;
+
+  /* ========== UI DECORATION SIZES ========== */
+  --size-theme-preview-box: 20px;
+  --size-theme-preview-dot: 8px;
+  --size-theme-menu-min: 210px;
+  --size-icon-ui-sm: 14px;
+
+  /* ========== PAGE TINT ========== */
+  --tint-strength: 50%;
+  --tint-low:     color-mix(in srgb, var(--energy-low-bg) var(--tint-strength), transparent);
+  --tint-medium:  color-mix(in srgb, var(--energy-medium-bg) var(--tint-strength), transparent);
+  --tint-high:    color-mix(in srgb, var(--energy-high-bg) var(--tint-strength), transparent);
+  --tint-neutral: color-mix(in srgb, var(--color-surface-muted) var(--tint-strength), transparent);
+  --tint-from: var(--tint-neutral);
+  --tint-via: var(--tint-neutral);
+  --tint-to: var(--tint-neutral);
+  --size-tint-slider-width: 5rem;
+  --size-tint-slider-thumb: 12px;
+  --size-tint-slider-track: 2px;
+  --size-tint-slider-thumb-touch: 20px;
+  --size-search-label: calc(var(--font-size-xs) * 4.5);
+
+  /* ========== ENERGY FLOW ========== */
+  --flow-x: 10%;
+  --flow-mix: 0%;
+  --flow-reach: max(22%, calc(22% + (var(--tint-strength) - 50%) * 3.96));
+  --flow-reach-edge: calc(var(--flow-reach) * 0.73);
+  --flow-low: color-mix(in srgb, var(--energy-low-accent) var(--flow-mix), var(--energy-low-bg));
+  --flow-medium: color-mix(in srgb, var(--energy-medium-accent) var(--flow-mix), var(--energy-medium-bg));
+  --flow-high: color-mix(in srgb, var(--energy-high-accent) var(--flow-mix), var(--energy-high-bg));
+
+  /* ========== INTERFACE DIM ========== */
+  --ui-dim-floor: 0.45;
+  --ui-opacity: calc(1 - var(--ui-dim) * (1 - var(--ui-dim-floor)));
+  --ui-line: color-mix(in srgb, var(--color-border) calc(var(--ui-opacity) * 100%), transparent);
+
+  /* ========== SHADOWS ========== */
+  --shadow-color: color-mix(in srgb, black 20%, transparent);
+  --shadow-color-soft: color-mix(in srgb, black 12%, transparent);
+  --shadow-thumb: 0 1px 3px var(--shadow-color);
+  --shadow-surface: 0 2px 12px var(--shadow-color-soft);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--color-bg);
+  transition: --ui-dim var(--motion-standard);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family-base);
+  background: var(--color-bg);
+  color: var(--color-text);
+  transition: var(--transition-theme);
+}
+
+/* The tinted header: a real block whose bottom border is the rule that the active tab opens onto.
+   Tab and rule are laid out by the browser, so they share one edge at every display scale. */
+.band {
+  background: linear-gradient(to right, var(--band-start), var(--band-mid), var(--band-end));
+  border-bottom: var(--border-hairline) solid var(--ui-line);
+  padding-top: calc(var(--spacing-2xl) + env(safe-area-inset-top, 0px));
+  --band-start: var(--tint-from);
+  --band-mid: var(--tint-via);
+  --band-end: var(--tint-to);
+  transition: var(--transition-theme),
+              --band-start var(--motion-standard),
+              --band-mid var(--motion-standard),
+              --band-end var(--motion-standard);
+}
+
+/* The centred reading column shared by the band and the page below it. */
+.column {
+  max-width: var(--max-content-width);
+  margin-inline: auto;
+  padding-inline: var(--spacing-lg);
+}
+
+/* Classic (space-taking) scrollbars shrink the page, so the centred column used to jump sideways by half the
+   scrollbar's width whenever a tab's list was long enough to scroll (All) and then wasn't (Low, Medium, High,
+   Done). While the scrollbar is present, push the column right by half its width so it stays centred on the
+   full window. The band is a plain full-width block, so its tint is never cut short. The shift is 0 with
+   overlay scrollbars and when there is no scrollbar. Narrower windows use the fluid layout, where nothing is
+   centred, so they are left alone. */
+@media (min-width: 960px) {
+  .column {
+    margin-inline: calc((100% - min(100%, var(--max-content-width))) / 2 + (100vw - 100%) / 2) 0;
+  }
+}
+
+:root[data-energy-filter='low']    { --tint-from: var(--tint-low);    --tint-via: var(--tint-low);    --tint-to: var(--tint-low); }
+:root[data-energy-filter='medium'] { --tint-from: var(--tint-medium); --tint-via: var(--tint-medium); --tint-to: var(--tint-medium); }
+:root[data-energy-filter='high']   { --tint-from: var(--tint-high);   --tint-via: var(--tint-high);   --tint-to: var(--tint-high); }
+:root[data-filter-key='all']       { --tint-from: var(--tint-low);    --tint-via: var(--tint-medium); --tint-to: var(--tint-high); }
+:root[data-tint-header='off']      { --tint-from: transparent;        --tint-via: transparent;        --tint-to: transparent; }
+
+:root[data-tint-list='off'] .active-stack .card {
+  --flow-self: transparent;
+  --flow-top: transparent;
+  --flow-bottom: transparent;
+}
+
+:where(button, input, select, textarea) {
+  outline: none;
+  font: inherit;
+}
+
+:where(input, textarea, select) {
+  font-size: var(--font-size-input);
+}
+
+:where(input:not([type='checkbox']):not([type='radio']), select) {
+  height: var(--control-height);
+  padding: 0 var(--size-control-padding-inline);
+  line-height: 1.2; /* intentional one-off */
+  box-sizing: border-box;
+}
+
+:where(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: var(--spacing-2xs);
+  box-shadow: none;
+  border-color: var(--color-accent-strong);
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  padding-top: var(--spacing-lg);
+  padding-bottom: var(--spacing-2xl);
+}

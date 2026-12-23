@@ -1,0 +1,111 @@
+/* ================= Swipe Gestures ================ */
+.todo-swipe-wrapper {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.todo-swipe-bg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+  z-index: 0;
+  opacity: calc(var(--swipe-progress, 0));
+  transition: opacity var(--motion-fast);
+}
+
+.todo-swipe-wrapper:not([data-swipe-dir]) .swipe-complete,
+.todo-swipe-wrapper:not([data-swipe-dir]) .swipe-delete,
+.todo-swipe-wrapper[data-swipe-dir='right'] .swipe-delete,
+.todo-swipe-wrapper[data-swipe-dir='left'] .swipe-complete {
+  visibility: hidden;
+}
+
+.completed-list .todo-swipe-bg {
+  display: flex;
+}
+
+.swipe-complete {
+  position: relative;
+  flex: 1;
+  background: var(--swipe-accent-bg);
+  color: var(--swipe-accent-text);
+  display: flex;
+  align-items: center;
+  padding-left: var(--spacing-xl);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.swipe-icon {
+  width: var(--size-checkbox);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: var(--spacing-lg);
+  opacity: clamp(0, (var(--swipe-progress, 0) - 0.6) * 3, 1);
+  transition: opacity var(--motion-fast);
+}
+
+.swipe-delete {
+  position: relative;
+  flex: 1;
+  background: var(--color-danger-text);
+  color: var(--color-bg);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: var(--spacing-xl);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  opacity: clamp(0, (var(--swipe-progress, 0) - 0.6) * 3, 1);
+  transition: opacity var(--motion-fast);
+}
+
+.todo-swipe-wrapper[data-swipe-dir='right'] .checkbox {
+  background: color-mix(
+    in srgb,
+    var(--task-accent-bg, var(--color-surface-muted))
+    calc(20% + var(--swipe-progress, 0) * 50%),
+    var(--color-bg)
+  );
+}
+
+/* Progressive strikethrough as a card is swiped/dragged toward completion */
+.todo-swipe-wrapper .card:not(.is-complete) .title {
+  text-decoration-line: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: transparent;
+}
+
+.todo-swipe-wrapper[data-swipe-dir='right'] .card:not(.is-complete) .title {
+  text-decoration-color: color-mix(in srgb, var(--color-text-muted) calc(var(--swipe-progress, 0) * 100%), transparent);
+}
+
+.todo-swipe-wrapper .card {
+  position: relative;
+  z-index: 1;
+}
+
+.todo-swipe-wrapper .card:not(.is-complete) {
+  background: var(--color-item-cards-bg);
+}
+
+@media (hover: hover) {
+  .todo-swipe-wrapper .card:not(.is-complete):hover {
+    background: var(--surface-hover);
+  }
+}
+
+.todo-swipe-wrapper .card:not(.is-complete):focus-within {
+  background: var(--color-surface-muted);
+}
+
+.todo-swipe-wrapper .card.is-complete {
+  background: var(--color-bg);
+}
+
+.todo-swipe-wrapper .card.is-complete:focus-within {
+  background: var(--surface-hover);
+}

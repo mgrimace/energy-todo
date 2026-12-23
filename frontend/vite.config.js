@@ -36,6 +36,7 @@ export default defineConfig({
   plugins: [react(), stampServiceWorker()],
   // `npm run dev` serves the frontend on 5173; /api (including the live /api/events stream) goes to the backend.
   server: { proxy: { '/api': 'http://localhost:3000' } },
+  preview: { proxy: {} }, // `vite preview` would otherwise inherit it; the tests run preview without a backend
   build: {
     outDir: 'dist'
   }

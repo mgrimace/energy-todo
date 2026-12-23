@@ -1,20 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import useLiveSync from './useLiveSync.js'
 import { api } from '../lib/api.js'
-
-const SSE_RECONNECT_MS = 3_000
-const SSE_LIVENESS_MS = 35_000
-
-const unlink = (list, parentId) => list.map(t => (t.parentId === parentId ? { ...t, parentId: null } : t))
+import { unlink } from '../lib/liveEvents.js'
 
 export default function useTodos() {
   const [todos, setTodos] = useState([])
   const [loading, setLoading] = useState(true)
-  const eventSourceRef = useRef(null)
-  const reconnectTimerRef = useRef(null)
-  const connectInFlightRef = useRef(false)
-  const lastResumeAtRef = useRef(0)
-  const lastEventIdRef = useRef(null)
-  const lastActivityRef = useRef(Date.now())
   const tempTodoIdRef = useRef(0)
 
   const cloneTodo = (todo) => {
@@ -72,149 +63,10 @@ export default function useTodos() {
     }
   }, [])
 
-  // connectSSE reuses the last seen event ID so reconnects can replay missed
-  // events without forcing a full refetch.
-  const connectSSE = useCallback(async () => {
-    if (connectInFlightRef.current) return
-    connectInFlightRef.current = true
-
-    if (reconnectTimerRef.current) {
-      clearTimeout(reconnectTimerRef.current)
-      reconnectTimerRef.current = null
-    }
-
-    if (eventSourceRef.current) {
-      eventSourceRef.current.close()
-      eventSourceRef.current = null
-    }
-
-    try {
-      const lastEventId = lastEventIdRef.current
-      const url = typeof lastEventId === 'number'
-        ? `/api/events?last_event_id=${lastEventId}`
-        : '/api/events'
-      const es = new EventSource(url)
-      eventSourceRef.current = es
-
-      es.addEventListener('open', () => {
-        lastActivityRef.current = Date.now()
-      })
-
-      es.addEventListener('keepalive', () => {
-        lastActivityRef.current = Date.now()
-      })
-
-      es.addEventListener('message', (e) => {
-        lastActivityRef.current = Date.now()
-
-        const parsedEventId = Number.parseInt(e.lastEventId, 10)
-        if (Number.isFinite(parsedEventId)) {
-          lastEventIdRef.current = parsedEventId
-        }
-
-        let msg
-        try {
-          msg = JSON.parse(e.data)
-        } catch {
-          loadTodos(true)
-          return
-        }
-
-        let valid = false
-        switch (msg.type) {
-          case 'reset':
-            loadTodos(true)
-            valid = true
-            break
-          case 'create':
-            if (msg.todo && typeof msg.todo.id !== 'undefined') {
-              setTodos(prev => {
-                if (prev.some(t => t.id === msg.todo.id)) return prev
-                // Our own add can echo back before the POST reply: take over its
-                // placeholder where it sits, so it doesn't flash at the top.
-                const i = prev.findIndex(t => typeof t.id === 'string' && t.title === msg.todo.title && t.energy === msg.todo.energy)
-                return i < 0 ? [msg.todo, ...prev] : prev.map((t, j) => (j === i ? msg.todo : t))
-              })
-              valid = true
-            }
-            break
-          case 'update':
-            if (msg.todo && typeof msg.todo.id !== 'undefined') {
-              setTodos(prev => prev.map(t => t.id === msg.todo.id ? msg.todo : t))
-              valid = true
-            }
-            break
-          case 'delete':
-            if (typeof msg.id !== 'undefined') {
-              setTodos(prev => unlink(prev.filter(t => t.id !== msg.id), msg.id))
-              valid = true
-            }
-            break
-          case 'reorder':
-            if (Array.isArray(msg.todos)) {
-              setTodos(msg.todos)
-              valid = true
-            }
-            break
-        }
-
-        if (!valid) {
-          loadTodos(true)
-        }
-      })
-
-      es.addEventListener('error', (e) => {
-        if (import.meta.env.DEV) console.warn('SSE error, reconnecting...', e)
-        es.close()
-        eventSourceRef.current = null
-        reconnectTimerRef.current = setTimeout(() => { void connectSSE() }, SSE_RECONNECT_MS)
-      })
-    } finally {
-      connectInFlightRef.current = false
-    }
-  }, [])
-
-  // Initial mount: load todos once, then open SSE without a second fetch
-  useEffect(() => {
-    loadTodos(false)
-    void connectSSE()
-    return () => {
-      eventSourceRef.current?.close()
-      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current)
-    }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  // Intentionally omitting loadTodos/connectSSE: this must run once only.
-  // Both are stable useCallback refs so there is no stale-closure risk.
-
-  // On visibility/focus resume, reconnect only when SSE activity has gone
-  // quiet long enough to treat the stream as dead.
-  useEffect(() => {
-    function handleResume() {
-      const now = Date.now()
-      if (now - lastResumeAtRef.current < 250) return
-      lastResumeAtRef.current = now
-
-      const recentlyActive = now - lastActivityRef.current < SSE_LIVENESS_MS
-      const connectionOpen = eventSourceRef.current && eventSourceRef.current.readyState !== EventSource.CLOSED
-      if (recentlyActive && connectionOpen) return
-
-      void connectSSE()
-    }
-
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') handleResume()
-    }
-
-    document.addEventListener('visibilitychange', onVisibility)
-    window.addEventListener('focus', handleResume)
-    window.addEventListener('pageshow', handleResume)
-
-    return () => {
-      document.removeEventListener('visibilitychange', onVisibility)
-      window.removeEventListener('focus', handleResume)
-      window.removeEventListener('pageshow', handleResume)
-    }
-  }, [connectSSE])
+  // Load once, then listen for changes from other devices (the order matters: the fetch starts first).
+  const reload = useCallback(() => loadTodos(true), [loadTodos])
+  useEffect(() => { void loadTodos(false) }, [loadTodos])
+  useLiveSync({ setTodos, reload })
 
   const createTodo = async (payload) => {
     const { position = 'top', ...body } = payload
@@ -337,5 +189,5 @@ export default function useTodos() {
     await Promise.all(completedIds.map(id => deleteTodo(id)))
   }
 
-  return { todos, loading, createTodo, updateTodo, deleteTodo, clearCompleted, reorderActive, refetch: () => loadTodos(true) }
+  return { todos, loading, createTodo, updateTodo, deleteTodo, clearCompleted, reorderActive, refetch: reload }
 }
