@@ -34,6 +34,8 @@ function stampServiceWorker() {
 
 export default defineConfig({
   plugins: [react(), stampServiceWorker()],
+  // `npm run dev` serves the frontend on 5173; /api (including the live /api/events stream) goes to the backend.
+  server: { proxy: { '/api': 'http://localhost:3000' } },
   build: {
     outDir: 'dist'
   }
