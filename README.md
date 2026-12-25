@@ -93,6 +93,16 @@ Your tasks are saved in the `energy-data/` directory on your machine, so they pe
 
 **Install as a PWA:** Once the app is running, look for the install icon in your browser's address bar (or menu) and select "Install app". It will appear on your home screen and work offline.
 
+### Run without Docker
+
+Each [release](../../releases) has a single executable for Linux (x86_64, arm64), macOS (Apple silicon, Intel) and
+Windows. Unpack it and run it, then open `http://localhost:3000`.
+
+- Data is kept in `data/todos.db` in the folder you start it **from**, so always start it from the same folder.
+- The executables are not code-signed. On macOS run `xattr -d com.apple.quarantine energy-todo` once; on Windows
+  choose "More info", then "Run anyway".
+- Installing the PWA from another device needs HTTPS in front of the app.
+
 ### Local Development
 
 **Prerequisites:** Node.js 22.12+ (Vite also accepts 20.19+), Rust, and Cargo

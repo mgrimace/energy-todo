@@ -91,142 +91,118 @@ pub fn set_parent(conn: &Connection, id: u64, parent_id: Option<u64>) -> Result<
     Ok(true)
 }
 
+/// The tasks a new install starts with: title, energy, tags (as JSON) and whether it is already done.
+const SAMPLE_TASKS: [(&str, &str, &str, bool); 6] = [
+    (
+        "Create a new task and assign it an energy cost",
+        "low",
+        r#"["startup"]"#,
+        false,
+    ),
+    (
+        r#"Battery Low? Knock out a "quick win""#,
+        "low",
+        r#"["tip"]"#,
+        false,
+    ),
+    (
+        r#"Feeling ok? Choose a "balanced" task"#,
+        "medium",
+        r#"["tip"]"#,
+        false,
+    ),
+    (
+        "Try swiping to complete this task",
+        "medium",
+        r#"["ui"]"#,
+        false,
+    ),
+    (
+        r#"Hyper focused? Select a "focused" task"#,
+        "high",
+        r#"["tip"]"#,
+        false,
+    ),
+    ("this is a completed task", "high", "[]", true),
+];
+const SAMPLE_COMPLETED_AT: i64 = 1_735_000_000_000;
+
+struct SeedRow {
+    id: i64,
+    title: String,
+    energy: String,
+    tags: String,
+    completed: bool,
+    completed_at: Option<i64>,
+}
+
+/// Inserts rows in the order given. Active and completed tasks each number their positions from 0.
+fn insert_rows(conn: &Connection, rows: impl IntoIterator<Item = SeedRow>) -> Result<()> {
+    let mut next_position = [0i64; 2];
+    for row in rows {
+        let position = &mut next_position[usize::from(row.completed)];
+        conn.execute(
+            "INSERT INTO todos (id, title, energy, tags, completed, completed_at, position)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![
+                row.id,
+                row.title,
+                row.energy,
+                row.tags,
+                row.completed,
+                row.completed_at,
+                *position
+            ],
+        )?;
+        *position += 1;
+    }
+    Ok(())
+}
+
+/// Tasks saved by the old JSON-file version of the app, if there are any.
+fn legacy_rows() -> Option<Vec<SeedRow>> {
+    let data = std::fs::read_to_string("data/todos.json").ok()?;
+    let todos: Vec<serde_json::Value> = serde_json::from_str(&data).ok()?;
+    let rows: Vec<SeedRow> = todos
+        .iter()
+        .map(|todo| SeedRow {
+            id: todo["id"].as_u64().unwrap_or(0) as i64,
+            title: todo["title"].as_str().unwrap_or("").to_string(),
+            energy: todo["energy"].as_str().unwrap_or("medium").to_string(),
+            tags: todo
+                .get("tags")
+                .map_or_else(|| "[]".to_string(), ToString::to_string),
+            completed: todo["completed"].as_bool().unwrap_or(false),
+            completed_at: todo["completedAt"].as_u64().map(|at| at as i64),
+        })
+        .collect();
+    (!rows.is_empty()).then_some(rows)
+}
+
+/// Fills an empty database: with the old version's tasks when upgrading, so nothing is overwritten by samples,
+/// and otherwise with the sample tasks.
 pub fn seed_if_empty(conn: &Connection) -> Result<()> {
     let count: i64 = conn.query_row("SELECT COUNT(*) FROM todos", [], |r| r.get(0))?;
     if count > 0 {
         return Ok(());
     }
 
-    // Existing users upgrading from the JSON-based version: migrate their data
-    // instead of overwriting it with sample todos.
-    if let Ok(data) = std::fs::read_to_string("data/todos.json") {
-        let todos: Vec<serde_json::Value> = serde_json::from_str(&data).unwrap_or_default();
-        if !todos.is_empty() {
-            let mut active_pos = 0i64;
-            let mut completed_pos = 0i64;
-            for todo in &todos {
-                let id = todo["id"].as_u64().unwrap_or(0) as i64;
-                let title = todo["title"].as_str().unwrap_or("").to_string();
-                let energy = todo["energy"].as_str().unwrap_or("medium").to_string();
-                let tags = todo
-                    .get("tags")
-                    .map(|t| serde_json::to_string(t).unwrap_or_else(|_| "[]".to_string()))
-                    .unwrap_or_else(|| "[]".to_string());
-                let is_completed = todo["completed"].as_bool().unwrap_or(false);
-                let completed_at = todo
-                    .get("completedAt")
-                    .and_then(|v| v.as_u64())
-                    .map(|v| v as i64);
-                let position = if is_completed {
-                    let p = completed_pos;
-                    completed_pos += 1;
-                    p
-                } else {
-                    let p = active_pos;
-                    active_pos += 1;
-                    p
-                };
-                conn.execute(
-                    "INSERT INTO todos (id, title, energy, tags, completed, completed_at, position)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-                    params![
-                        id,
-                        title,
-                        energy,
-                        tags,
-                        is_completed as i64,
-                        completed_at,
-                        position
-                    ],
-                )?;
-            }
-            return Ok(());
-        }
+    if let Some(rows) = legacy_rows() {
+        return insert_rows(conn, rows);
     }
 
-    struct Seed {
-        title: &'static str,
-        energy: &'static str,
-        tags: &'static str,
-        completed: bool,
-    }
-
-    let seeds = [
-        Seed {
-            title: "Create a new task and assign it an energy cost",
-            energy: "low",
-            tags: r#"["startup"]"#,
-            completed: false,
-        },
-        Seed {
-            title: "Battery Low? Knock out a \"quick win\"",
-            energy: "low",
-            tags: r#"["tip"]"#,
-            completed: false,
-        },
-        Seed {
-            title: "Feeling ok? Choose a \"balanced\" task",
-            energy: "medium",
-            tags: r#"["tip"]"#,
-            completed: false,
-        },
-        Seed {
-            title: "Try swiping to complete this task",
-            energy: "medium",
-            tags: r#"["ui"]"#,
-            completed: false,
-        },
-        Seed {
-            title: "Hyper focused? Select a \"focused\" task",
-            energy: "high",
-            tags: r#"["tip"]"#,
-            completed: false,
-        },
-        Seed {
-            title: "this is a completed task",
-            energy: "high",
-            tags: "[]",
-            completed: true,
-        },
-    ];
-
-    let mut active_pos = 0i64;
-    let mut completed_pos = 0i64;
-
-    for (i, seed) in seeds.iter().enumerate() {
-        let id = (i + 1) as i64;
-        let completed_val = seed.completed as i64;
-        let completed_at: Option<i64> = if seed.completed {
-            Some(1_735_000_000_000)
-        } else {
-            None
-        };
-        let position = if seed.completed {
-            let p = completed_pos;
-            completed_pos += 1;
-            p
-        } else {
-            let p = active_pos;
-            active_pos += 1;
-            p
-        };
-
-        conn.execute(
-            "INSERT INTO todos (id, title, energy, tags, completed, completed_at, position)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-            params![
-                id,
-                seed.title,
-                seed.energy,
-                seed.tags,
-                completed_val,
-                completed_at,
-                position
-            ],
-        )?;
-    }
-
-    Ok(())
+    let samples = SAMPLE_TASKS.iter().zip(1..);
+    insert_rows(
+        conn,
+        samples.map(|(&(title, energy, tags, completed), id)| SeedRow {
+            id,
+            title: title.to_string(),
+            energy: energy.to_string(),
+            tags: tags.to_string(),
+            completed,
+            completed_at: completed.then_some(SAMPLE_COMPLETED_AT),
+        }),
+    )
 }
 
 pub fn get_all_todos(conn: &Connection) -> Result<Vec<Todo>> {
