@@ -70,6 +70,54 @@
   box-shadow: none;
 }
 
+/* Replace the browser's own clear button (only some browsers draw one) with .search-clear. */
+.search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Sized from the chip's text, like the "/" at the other end; the same on touch screens. */
+.search-clear {
+  flex: 0 0 auto;
+  display: inline-flex;
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.search-clear svg {
+  width: 1.25em; /* the circle is drawn inside a margin, so this matches the height of the "/" */
+  height: 1.25em;
+}
+
+/* An invisible, larger area to hit, without making the button or the box any bigger. */
+.search-clear::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--spacing-xs));
+}
+
+@media (pointer: coarse) {
+  .search-clear::after {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: var(--size-tap-target);
+    height: var(--size-tap-target);
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (hover: hover) {
+  .search-clear:hover {
+    color: var(--color-text-muted);
+  }
+}
+
 .search:focus-within input,
 .search[data-has-value='true'] input {
   flex: 1 1 auto;

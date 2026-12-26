@@ -1,5 +1,5 @@
 import React from 'react'
-import { MagnifyingGlassIcon } from '@phosphor-icons/react'
+import { MagnifyingGlassIcon, XCircleIcon } from '@phosphor-icons/react'
 import useSearchShortcut from '../hooks/useSearchShortcut'
 
 const TAB_CONFIG = [
@@ -18,6 +18,12 @@ export default function FilterTabs({ filter, setFilter, search, onSearchChange }
   const activeTab = TAB_CONFIG[selectedIndex]
 
   useSearchShortcut(searchInputRef)
+
+  // Clearing keeps the cursor in the box, so you can type the next search straight away.
+  const clearSearch = () => {
+    onSearchChange('')
+    searchInputRef.current?.focus()
+  }
 
   React.useEffect(() => {
     const root = document.documentElement
@@ -120,8 +126,25 @@ export default function FilterTabs({ filter, setFilter, search, onSearchChange }
               aria-label="Search tasks"
               value={search}
               onChange={event => onSearchChange(event.target.value)}
+              onKeyDown={event => {
+                if (event.key === 'Escape' && search) { event.preventDefault(); clearSearch() }
+              }}
               placeholder="Search"
             />
+            {search && (
+              // Our own button, so every browser gets the same one. Like the native control it is not a Tab
+              // stop (Escape does the same from the keyboard), and pressing it does not take focus from the box.
+              <button
+                type="button"
+                className="search-clear"
+                aria-label="Clear search"
+                tabIndex={-1}
+                onPointerDown={event => event.preventDefault()}
+                onClick={clearSearch}
+              >
+                <XCircleIcon weight="fill" aria-hidden="true" />
+              </button>
+            )}
           </span>
         </label>
       </div>
