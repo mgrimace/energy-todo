@@ -1,0 +1,155 @@
+/* ================= Helpers ================ */
+.muted {
+  color: var(--color-text-muted);
+  margin: var(--spacing-md) var(--spacing-sm);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .filter-pill-chip { transition: none; }
+}
+
+@media (max-width: 599px) {
+  .app-footer {
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-sm);
+  }
+
+  .task-input {
+    flex-wrap: nowrap;
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .task-input-caret {
+    order: 0;
+    flex: 0 0 auto;
+  }
+
+  .task-title-row {
+    order: 1;
+    flex: 0 1 360px;
+    min-width: 0;
+    align-items: center;
+  }
+
+  #task-title {
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .task-energy-selector {
+    order: 0;
+  }
+
+  .task-actions {
+    order: 2;
+    margin-left: 0;
+  }
+
+  .filter-pill,
+  .search {
+    transition: flex-grow var(--motion-standard);
+  }
+
+  .search {
+    padding-right: 0;
+  }
+
+  .filter-row:has(.search:focus-within) .filter-pill,
+  .filter-row:has(.search[data-has-value='true']) .filter-pill {
+    flex-grow: 4;
+  }
+
+  .filter-row:has(.search:focus-within) .search,
+  .filter-row:has(.search[data-has-value='true']) .search {
+    flex-grow: 5;
+  }
+
+  .search input {
+    transition: opacity var(--motion-fast);
+  }
+
+  .search:not(:focus-within):not([data-has-value='true']) input {
+    width: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .search:not(:focus-within):not([data-has-value='true']) .search-chip {
+    gap: 0;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .filter-row:has(.search:focus-within) .filter-pill-chip span,
+  .filter-row:has(.search[data-has-value='true']) .filter-pill-chip span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+    white-space: nowrap;
+  }
+
+  .filter-pill-button:first-child { padding-left: 0; }
+
+  .filter-pill-chip {
+    width: 100%;
+  }
+
+  .filter-pill-label-full {
+    display: none;
+  }
+
+  .filter-pill-label-short {
+    display: inline;
+  }
+
+  .task-position-icon {
+    display: inline-flex;
+  }
+
+  .task-position-label {
+    display: none;
+  }
+
+  .task-position-chip {
+    padding: 0 var(--spacing-xs);
+  }
+}
+
+@media (min-width: 720px) {
+  .column {
+    padding-inline: var(--spacing-2xl);
+  }
+
+  .band {
+    padding-top: var(--spacing-2xl);
+  }
+
+  .task-input {
+    padding: 0 0 var(--spacing-sm) var(--spacing-xl);
+  }
+}

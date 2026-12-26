@@ -1,0 +1,129 @@
+/* ================= Energy Badge (meta row) ================ */
+.energy-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: unset;
+  padding: 0;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--font-size-sm);
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-normal);
+  text-transform: lowercase;
+}
+
+.energy-badge.energy-low    { color: var(--energy-low-accent); }
+.energy-badge.energy-medium { color: var(--energy-medium-accent); }
+.energy-badge.energy-high   { color: var(--energy-high-accent); }
+
+button.energy-badge {
+  border: 0;
+  cursor: pointer;
+  background: transparent;
+  position: relative;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: color-mix(in srgb, var(--task-accent, var(--color-text-muted)) 45%, transparent);
+  text-underline-offset: var(--spacing-2xs);
+}
+
+button.energy-badge::after {
+  content: '';
+  position: absolute;
+  inset: -14px -12px;
+}
+
+@media (hover: hover) {
+  button.energy-badge:hover {
+    background: color-mix(in srgb, var(--task-accent-bg, var(--color-surface-muted)) 60%, transparent);
+    border-radius: var(--radius-xs);
+    padding: 0 var(--spacing-xs);
+    margin: 0 calc(-1 * var(--spacing-xs));
+    text-decoration: none;
+  }
+}
+
+button.energy-badge:active {
+  opacity: var(--opacity-active);
+}
+
+button.energy-badge:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: var(--spacing-2xs);
+  border-radius: var(--radius-xs);
+}
+
+/* ================= Completed Section ================ */
+.completed-divider,
+.completed-clear-btn {
+  font-size: 11px; /* intentional one-off: smaller than --font-size-xs for secondary chrome */
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.08em; /* intentional one-off: subtle all-caps style */
+  color: var(--color-text-muted);
+}
+
+.completed-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: var(--spacing-xs) 0;
+  justify-content: flex-start;
+}
+
+.completed-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-height: 44px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+}
+
+.completed-clear-chip {
+  display: inline-flex;
+  align-items: center;
+  height: var(--size-chip-height);
+  padding: 0 var(--spacing-sm);
+  border-radius: var(--radius-xs);
+  transition: color var(--motion-standard), background-color var(--motion-standard);
+}
+
+.completed-clear-btn:focus-visible .completed-clear-chip {
+  color: var(--color-danger-text);
+  background: color-mix(in srgb, var(--color-danger-text) 8%, transparent);
+}
+
+@media (hover: hover) {
+  .completed-clear-btn:hover .completed-clear-chip {
+    color: var(--color-danger-text);
+    background: color-mix(in srgb, var(--color-danger-text) 8%, transparent);
+  }
+}
+
+.completed-clear-btn:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: var(--spacing-2xs);
+}
+
+.completed-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.completed-list.stacked-list {
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .completed-list .card:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.completed-list .card:focus-within {
+  background: var(--color-surface-muted);
+}

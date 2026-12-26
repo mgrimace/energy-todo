@@ -1,0 +1,115 @@
+/* Tabs that open onto a rule. Every tab chip owns its flares, hidden until that tab's own "active" rule
+   sets --flare: block (and --tab-cover). The active tab is an ordinary box that overlaps the rule's row by one
+   hairline, so tab and rule share one layout edge. Each outer corner flares into the rule with one small box
+   whose border is a quarter circle: a real rounded border, so its thickness and anti-aliasing match every
+   other line. Its shadow fills the sliver between the curve and the tab with the page colour. */
+.tab-chip {
+  --flare: none;
+  --flare-line: var(--tab-line, var(--ui-line));
+  /* Chrome draws its 1px rule at a fraction of a device pixel at some scales; the tab's page-coloured fill
+     reaches below it (that space is page-coloured anyway), so no sliver of the rule shows under the tab. */
+  --tab-cover: 0 calc(2 * var(--border-hairline)) 0 var(--color-bg);
+}
+
+.tab-chip::before,
+.tab-chip::after {
+  content: '';
+  display: var(--flare);
+  position: absolute;
+  bottom: var(--flare-bottom, 0);
+  box-sizing: border-box;
+  width: var(--radius-sm);
+  height: var(--radius-sm);
+  border: 0 solid var(--flare-line);
+  border-bottom-width: var(--border-hairline);
+  pointer-events: none;
+}
+
+.tab-chip::before {
+  right: 100%;
+  border-right-width: var(--border-hairline);
+  border-bottom-right-radius: var(--radius-sm);
+  box-shadow: 2px 2px 0 2px var(--color-bg);
+}
+
+.tab-chip::after {
+  left: 100%;
+  border-left-width: var(--border-hairline);
+  border-bottom-left-radius: var(--radius-sm);
+  box-shadow: -2px 2px 0 2px var(--color-bg);
+}
+
+.search-icon {
+  flex: 0 0 auto;
+  width: var(--size-icon-ui-sm);
+  height: var(--size-icon-ui-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  opacity: var(--opacity-faded);
+  transition: opacity var(--motion-standard);
+}
+
+.search input {
+  flex: 0 1 auto;
+  width: var(--size-search-label);
+  min-width: 0;
+  font-size: var(--font-size-xs);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  line-height: var(--size-chip-height);
+  padding: 0;
+  outline: none;
+  box-shadow: none;
+  height: 100%;
+}
+
+.search input:focus,
+.search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.search:focus-within input,
+.search[data-has-value='true'] input {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.search:focus-within .search-icon,
+.search[data-has-value='true'] .search-icon {
+  display: none;
+}
+
+.search-prefix {
+  display: none;
+}
+
+.search:focus-within .search-prefix,
+.search[data-has-value='true'] .search-prefix {
+  display: inline;
+  flex: 0 0 auto;
+  color: var(--color-text-muted);
+  opacity: calc(var(--opacity-faded) * var(--row-opacity, 1));
+}
+
+.search:focus-within input::placeholder {
+  color: transparent;
+}
+
+.search input::placeholder {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .search:not(:focus-within):not([data-has-value='true']):hover input::placeholder {
+    color: var(--color-text);
+  }
+
+  .search:hover :is(.search-icon, .search-prefix) {
+    color: var(--color-text);
+    opacity: 1;
+  }
+}

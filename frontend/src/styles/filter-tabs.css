@@ -1,0 +1,161 @@
+/* ================= Filter & Search Controls ================ */
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: var(--spacing-2xs);
+  width: 100%;
+}
+
+.filter-pill {
+  display: flex;
+  align-items: stretch;
+  gap: var(--spacing-2xs);
+  flex: 5 1 0;
+  width: auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  min-height: var(--filter-control-height);
+  padding: 0;
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+}
+
+.filter-pill-track {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--spacing-2xs);
+  width: 100%;
+  overflow-x: clip;
+  overflow-clip-margin: var(--radius-sm);
+  position: relative;
+}
+
+.filter-pill-button {
+  --filter-hover-color: var(--color-text);
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--filter-control-height);
+  padding: 0 var(--spacing-xs);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: border-color var(--motion-standard), color var(--motion-standard);
+}
+
+.filter-pill-button[data-filter-tone='low']    { --filter-hover-color: var(--energy-low-text); }
+.filter-pill-button[data-filter-tone='medium'] { --filter-hover-color: var(--energy-medium-text); }
+.filter-pill-button[data-filter-tone='high']   { --filter-hover-color: var(--energy-high-text); }
+
+.filter-pill-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  height: var(--size-chip-height);
+  padding: 0;
+  width: 100%;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  white-space: nowrap;
+  position: relative;
+  z-index: 1;
+  transition: color var(--motion-fast) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.filter-pill-button.is-active .filter-pill-chip {
+  border-left: var(--border-hairline) solid var(--ui-line);
+  border-right: var(--border-hairline) solid var(--ui-line);
+  border-top: var(--border-hairline) solid var(--ui-line);
+  border-bottom: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  position: relative;
+  z-index: 2;
+  padding-bottom: calc(2 * var(--border-hairline)); /* balance the top border and divider overlap */
+  margin-bottom: calc(-1 * var(--border-hairline)); /* sit over the rule's row */
+  height: calc(100% + var(--border-hairline));
+  --flare: block;
+  box-shadow: var(--tab-cover);
+}
+
+.filter-pill-button:focus-visible .filter-pill-chip {
+  color: var(--color-text);
+}
+
+@media (hover: hover) {
+  .filter-pill-button:hover .filter-pill-chip {
+    color: var(--filter-hover-color);
+  }
+}
+
+.filter-pill-label-short {
+  display: none;
+}
+
+.search {
+  display: flex;
+  align-items: flex-start;
+  align-self: stretch;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--filter-control-height);
+  padding: 0 var(--spacing-xs);
+  border: 0;
+  background: transparent;
+  position: relative;
+  z-index: 1;
+}
+
+.search-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  height: var(--size-chip-height);
+  width: 100%;
+  padding: 0 var(--spacing-sm);
+  border: none;
+  border-color: transparent;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  position: relative;
+  z-index: 1;
+  transition: color var(--motion-fast);
+}
+
+.search:focus-within .search-chip,
+.search[data-has-value='true'] .search-chip {
+  border-left: var(--border-hairline) solid var(--ui-line);
+  border-right: var(--border-hairline) solid var(--ui-line);
+  border-top: var(--border-hairline) solid var(--ui-line);
+  border-bottom: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  z-index: 2;
+  height: calc(var(--size-chip-height) + var(--border-hairline));
+  margin-bottom: calc(-1 * var(--border-hairline));
+  justify-content: flex-start;
+  --flare: block;
+  box-shadow: var(--tab-cover);
+}

@@ -12,15 +12,14 @@ permissions:
   packages: write
 
 jobs:
-  release:
-    name: Build, Publish, and Release
+  image:
+    name: Build and publish Docker image
     runs-on: ubuntu-latest
 
     steps:
       # Fetch repository content for Docker build context
       - name: Checkout
         uses: actions/checkout@v7
-
 
       # Enable arm64 emulation so we can build multi-arch on GitHub-hosted runners
       - name: Set up QEMU
@@ -61,11 +60,114 @@ jobs:
             ${{ steps.meta.outputs.image }}:latest
             ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
 
-      # Create a GitHub Release from the pushed tag and auto-generate notes
+  # The frontend is the same on every platform, so build it once and embed that copy in each executable.
+  frontend:
+    name: Build frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - uses: actions/upload-artifact@v7 # keep in step with download-artifact below
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          if-no-files-found: error
+
+  binaries:
+    name: Executable (${{ matrix.name }})
+    needs: frontend
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Linux builds are static (musl), so they run on any distribution.
+          - { name: linux-x86_64, os: ubuntu-latest, target: x86_64-unknown-linux-musl }
+          - { name: linux-arm64, os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl }
+          - { name: macos-arm64, os: macos-latest, target: aarch64-apple-darwin }
+          - { name: macos-x86_64, os: macos-latest, target: x86_64-apple-darwin }
+          - { name: windows-x86_64, os: windows-latest, target: x86_64-pc-windows-msvc }
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+      # SQLite is compiled from source; for the static Linux builds it needs the musl C compiler.
+      CC_x86_64_unknown_linux_musl: musl-gcc
+      CC_aarch64_unknown_linux_musl: musl-gcc
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: frontend-dist
+          path: frontend/dist
+
+      - name: Set up Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add "$TARGET"
+
+      - name: Install musl tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - name: Build
+        run: cargo build --release --locked --manifest-path backend/Cargo.toml --target "$TARGET"
+
+      - name: Package
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          out="energy-todo-$TAG-${{ matrix.name }}"
+          mkdir -p package
+          release="backend/target/$TARGET/release"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp "$release/energy_todo_backend.exe" package/energy-todo.exe
+            (cd package && 7z a "../$out.zip" energy-todo.exe)
+          else
+            cp "$release/energy_todo_backend" package/energy-todo
+            tar -czf "$out.tar.gz" -C package energy-todo
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: binary-${{ matrix.name }}
+          path: |
+            energy-todo-*.tar.gz
+            energy-todo-*.zip
+          if-no-files-found: error
+
+  release:
+    name: Create GitHub Release
+    needs: [image, binaries]
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: binary-*
+          path: downloads
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: downloads
+        run: sha256sum energy-todo-* > SHA256SUMS
+
+      # Create a GitHub Release from the pushed tag and auto-generate notes, then attach the executables
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ steps.meta.outputs.tag }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail
@@ -74,3 +176,4 @@ jobs:
           else
             gh release create "$TAG" --title "$TAG" --generate-notes
           fi
+          gh release upload "$TAG" downloads/* --clobber

@@ -1,0 +1,139 @@
+/* Desktop (>= 900px, mirrored by WIDE_QUERY in TagFilter.jsx): the right-hand side is one fixed column shared
+   by the tag filter and the header controls (in the tab row). The list shrinks to make room (the container
+   width is unchanged). The column is always there on desktop, with or without tags, so the layout never
+   shifts. Below 900px none of this applies. */
+@media (min-width: 900px) {
+  /* Same two-column template in the band (title row, then tabs + header controls) and in main
+     (task entry + list, with the tag filter beside them). */
+  .app .band-column,
+  .app > main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--size-tag-column);
+    column-gap: var(--spacing-2xl);
+    row-gap: var(--spacing-lg);
+    align-items: start;
+  }
+
+  /* A long tag column grows the list row, not the task-entry row. */
+  .app > main { grid-template-rows: auto 1fr; }
+
+  /* Header: the title keeps the top row; its controls move into the tab row, after Search */
+  .app .top-header { display: contents; }
+
+  .app .top-header h1 {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: start;
+    padding: var(--spacing-sm) 0 var(--spacing-md); /* the header's own padding, now that it is display: contents */
+  }
+
+  .app .header-actions {
+    --size-tint-slider-width: 4rem; /* three controls have to fit the column */
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    display: flex;
+    justify-content: space-between;
+    gap: 0;
+    position: relative;
+    z-index: var(--z-dropdown); /* keeps the theme menu above the list below the band */
+    /* Sit on the tab labels' baseline rather than the row's centre: the icons end where the text of
+       "Search" / "Medium" ends (measured with Atkinson Hyperlegible). A visual nudge only, so the row
+       height and the tabs don't move. */
+    top: calc(var(--spacing-sm) / -2 + var(--border-hairline) / 2); /* + half the rule row the tab row no longer contains */
+  }
+
+  .app .band-column > .filter-row { grid-column: 1; grid-row: 2; }
+  .app .task-input { grid-column: 1; grid-row: 1; align-self: start; }
+  .app .list-area { grid-column: 1; grid-row: 2; }
+
+  /* One long rule, drawn once: the task input's row extends through the column gap and under the tag column
+     (its content stays in the first column), so its own bottom border, in its own focus colour, is the whole
+     line. There is no second piece to line up. The tag column sits above it so its header stays clickable. */
+  .app .task-title-row {
+    margin-right: calc(-1 * (var(--spacing-2xl) + var(--size-tag-column)));
+    padding-right: calc(var(--spacing-2xl) + var(--size-tag-column));
+  }
+
+  /* Column starts on the task input's row and stays in view while the list scrolls. It sits above the task
+     input's long rule so its header stays clickable. */
+  .tag-filter {
+    z-index: 1;
+    --tag-header-height: calc(var(--line-height-task) * var(--font-size-input) + 2 * var(--spacing-xs));
+    --tag-subdued: color-mix(in srgb, var(--color-text-muted) 70%, transparent); /* ~4.8:1; --text-dim is ~3:1 */
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    align-items: center;
+    align-self: start;
+    justify-content: stretch;
+    gap: 0 var(--spacing-sm); /* .filter-row sets a row gap too; the header rule must sit flush */
+    margin-top: 0;
+    position: sticky;
+    top: var(--spacing-lg);
+  }
+
+  /* Funnel and label share the header row (they sit in different parents in the DOM) */
+  .tag-filter-main { display: contents; }
+
+  .tag-filter-icon {
+    grid-column: 1;
+    grid-row: 1;
+    height: var(--tag-header-height);
+    color: var(--tag-subdued);
+  }
+
+  .tag-filter-label {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+    height: var(--tag-header-height);
+    font-size: var(--font-size-sm);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--tag-subdued);
+  }
+
+  /* One tag per row: name left, count right, so counts line up in a column */
+  .tag-filter-list {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: var(--spacing-2xs);
+    padding-top: calc(var(--spacing-md) + var(--spacing-xl)); /* align with the first task title */
+    border-top: var(--border-hairline) solid transparent; /* keeps the row height; the input's rule is the line */
+  }
+
+  .tag-filter-chip {
+    justify-content: space-between;
+    min-height: var(--size-chip-height);
+    font-size: var(--font-size-sm);
+  }
+
+  .tag-filter-more {
+    justify-content: flex-start;
+    min-height: var(--size-chip-height);
+    font-size: var(--font-size-sm);
+    color: var(--tag-subdued);
+  }
+
+  .tag-filter-count {
+    font-size: var(--font-size-sm);
+    color: var(--tag-subdued);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Rows are stacked, so the tap-area extension is horizontal only (no overlap between rows) */
+  .tag-filter-chip::after,
+  .tag-filter-more::after { inset: 0 -6px; }
+
+  /* The search tab is 1/6 of a narrower row; give it room while in use (as the mobile layout does) */
+  .search { transition: flex-grow var(--motion-standard); }
+  .filter-row:has(.search:focus-within) .search,
+  .filter-row:has(.search[data-has-value='true']) .search { flex-grow: 3; }
+}

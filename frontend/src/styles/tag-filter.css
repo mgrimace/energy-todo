@@ -1,0 +1,158 @@
+/* Tag filter: centered [funnel] TAGS #a 3 #b 2 #c 1 +N, sits under the energy tabs */
+.tag-filter {
+  --tag-icon-size: 1em;
+  --tag-icon-nudge: 0em;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+}
+
+.tag-filter-icon {
+  display: inline-flex;
+  align-items: center; /* icon and label share one 20px line */
+  justify-content: center;
+  height: var(--size-tag-pill-min);
+  font-size: var(--font-size-xs);
+  font-family: inherit;
+  color: var(--text-dim);
+  opacity: var(--row-opacity);
+  transition: opacity var(--motion-standard);
+}
+
+.tag-filter-icon svg {
+  display: block;
+  width: var(--tag-icon-size);
+  height: var(--tag-icon-size);
+  position: relative;
+  top: var(--tag-icon-nudge);
+}
+
+.tag-filter-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-tag-pill-min);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  white-space: nowrap;
+  opacity: var(--row-opacity);
+  transition: opacity var(--motion-standard);
+}
+
+.tag-filter-main {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-lg);
+  min-width: 0;
+}
+
+.tag-filter-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center; /* expanded rows center too */
+  align-items: center;
+  gap: var(--spacing-xs) var(--spacing-lg);
+  min-width: 0;
+}
+
+.tag-filter-chip,
+.tag-filter-more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-height: var(--size-tag-pill-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  cursor: pointer;
+  position: relative;
+  white-space: nowrap;
+  opacity: var(--row-opacity);
+  touch-action: manipulation; /* double-tap hides a tag; don't zoom the page */
+  user-select: none;
+  -webkit-user-select: none;
+  transition: color var(--motion-fast), opacity var(--motion-standard);
+}
+
+.tag-filter-more { color: var(--text-dim); }
+
+.tag-filter-count { font-size: var(--font-size-xs); color: var(--text-dim); }
+.tag-filter-chip[data-empty='true'] { opacity: min(var(--opacity-muted), var(--row-opacity)); }
+
+/* Selected tags: shown = accent + dotted underline, hidden = warning + strikethrough. The label
+   ("Showing" / "Hiding") carries the same tone. */
+.tag-filter-chip[data-state] { opacity: 1; }
+.tag-filter[data-mode] .tag-filter-label { opacity: 1; }
+.tag-filter[data-mode='show'] .tag-filter-label { color: var(--color-accent-strong); }
+.tag-filter[data-mode='hide'] .tag-filter-label { color: var(--color-warning); }
+
+.tag-filter-chip[data-state='active'] { color: var(--color-accent-strong); }
+.tag-filter-chip[data-state='hidden'] { color: var(--color-warning); }
+
+.tag-filter-chip[data-state] .tag-filter-count { color: color-mix(in srgb, currentColor 60%, transparent); }
+
+.tag-filter-chip[data-state='active'] .tag-filter-name {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
+  text-underline-offset: var(--spacing-2xs);
+}
+
+.tag-filter-chip[data-state='hidden'] .tag-filter-name {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.tag-filter-chip::after,
+.tag-filter-more::after { content: ''; position: absolute; inset: -12px -6px; }
+
+.tag-filter-chip:focus-visible,
+.tag-filter-more:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: var(--spacing-2xs);
+  border-radius: var(--radius-xs);
+}
+
+@media (hover: hover) {
+  .tag-filter-chip:not([data-state]):hover,
+  .tag-filter-more:hover { color: var(--color-text); opacity: 1; }
+}
+
+/* Collapsed shows the top tags (plus any with a filter set); "+N" reveals the rest */
+.tag-filter:not([data-expanded='true']) .tag-filter-chip[data-overflow='true'] { display: none; }
+
+/* Icon + label reset the tag filters while any are set */
+button.tag-filter-icon,
+button.tag-filter-label {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  position: relative;
+  transition: color var(--motion-fast), opacity var(--motion-standard);
+}
+button.tag-filter-label {
+  text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: var(--spacing-2xs);
+}
+button.tag-filter-icon::after,
+button.tag-filter-label::after { content: ''; position: absolute; inset: -12px -6px; }
+button.tag-filter-icon:focus-visible,
+button.tag-filter-label:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: var(--spacing-2xs);
+  border-radius: var(--radius-xs);
+}
+@media (hover: hover) {
+  button.tag-filter-icon:hover,
+  button.tag-filter-label:hover { color: var(--color-text); opacity: 1; }
+  button.tag-filter-label:hover { text-decoration: none; }
+}

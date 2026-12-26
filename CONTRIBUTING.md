@@ -34,9 +34,10 @@ Examples:
    - [list each file or behavior changed]
 
    ## Validation
-   - [x] \`cargo check --manifest-path backend/Cargo.toml\`
-   - [x] \`cargo clippy --manifest-path backend/Cargo.toml -- -D warnings\`
-   - [x] \`npm run build --prefix frontend\`
+   - [x] \`npm ci --prefix frontend && npm run build --prefix frontend\`
+   - [x] \`cargo fmt --manifest-path backend/Cargo.toml --check\`
+   - [x] \`cargo clippy --manifest-path backend/Cargo.toml --all-targets --locked -- -D warnings\`
+   - [x] \`cargo test --manifest-path backend/Cargo.toml --locked\`
 
    ## Notes
    - [x] No breaking changes"
@@ -48,21 +49,26 @@ Examples:
 
 ## Validation checklist
 
-Run these before merging:
+Run these from the repo root before merging. Build the frontend first: the backend compiles it in, so the cargo
+commands fail without it.
 
-- `cargo check --manifest-path backend/Cargo.toml`
-- `cargo clippy --manifest-path backend/Cargo.toml -- -D warnings`
-- `npm run build --prefix frontend`
-- `npm test --prefix tests` (unit tests and the display-scale checks; setup is in `tests/README.md`)
+- `npm ci --prefix frontend && npm run build --prefix frontend`
+- `cargo fmt --manifest-path backend/Cargo.toml --check`
+- `cargo clippy --manifest-path backend/Cargo.toml --all-targets --locked -- -D warnings`
+- `cargo test --manifest-path backend/Cargo.toml --locked`
+
+`rustfmt` and `clippy` can be added with `rustup component add rustfmt clippy`. The Checks workflow runs the same
+steps on every pull request.
 
 ## Release checklist
 
-1. Confirm `main` is up to date and tests/build checks pass.
+1. Confirm `main` is up to date and the validation checks pass.
 2. Create and push an annotated version tag:
    ```bash
    git tag -a vX.Y.Z -m "Release vX.Y.Z" && git push origin vX.Y.Z
    ```
-3. Verify the GitHub release workflow publishes images and creates the release.
+3. Verify the release workflow publishes the Docker image and creates the release with the Linux, macOS and
+   Windows downloads attached. Open the downloads you can: nothing tests them automatically.
 
 ## Commit message style
 

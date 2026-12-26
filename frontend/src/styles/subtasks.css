@@ -1,0 +1,340 @@
+/* ================= Subtasks ================ */
+.sortable-item.is-nested {
+  padding-left: var(--size-nest-indent);
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.sortable-item.is-nested > .todo-swipe-wrapper {
+  min-height: 0;
+}
+
+/* With groups showing, rows draw their own edges, so the list's left edge can step in around subtasks. */
+.stacked-list.active-stack.is-grouped {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  filter: drop-shadow(0 2px 6px var(--shadow-color-soft));
+}
+
+.active-stack.is-grouped > .sortable-item {
+  border-top: 0;
+}
+
+.is-grouped .todo-swipe-wrapper {
+  border: var(--border-subtle);
+  border-bottom: 0;
+}
+
+.is-grouped > .sortable-item:first-child .todo-swipe-wrapper {
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.is-grouped > .sortable-item:last-child .todo-swipe-wrapper {
+  border-bottom: var(--border-subtle);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+/* A parent keeps a full bottom line, and its first subtask hangs from it. */
+.is-grouped > .sortable-item:not(.is-nested):has(+ .is-nested) .todo-swipe-wrapper,
+.is-grouped > .sortable-item:has(> .subtask-stack) .todo-swipe-wrapper {
+  border-bottom: var(--border-subtle);
+}
+
+.is-grouped > .sortable-item:not(.is-nested) + .is-nested .todo-swipe-wrapper {
+  border-top: 0;
+}
+
+/* The only extra curve: where the last subtask meets the next task. */
+.is-grouped > .is-nested:has(+ .sortable-item:not(.is-nested)) .todo-swipe-wrapper {
+  border-bottom: var(--border-subtle);
+  border-bottom-left-radius: var(--radius-md);
+}
+
+.is-grouped > .is-nested + .sortable-item:not(.is-nested) {
+  margin-top: calc(-1 * var(--border-hairline)); /* share one line with the subtask above, not two */
+}
+
+.subtask-progress,
+.parent-ref {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  color: var(--color-text-muted);
+}
+
+.parent-ref {
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--font-size-xs);
+}
+
+.parent-ref svg {
+  flex: 0 0 auto;
+}
+
+.parent-ref span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sortable-item.is-drag-source {
+  opacity: var(--opacity-muted);
+}
+
+/* Subtask rail: its own column between the checkbox and the text. Caret on top, progress circle below. */
+.card-left.has-rail {
+  grid-template-columns: var(--size-checkbox) auto minmax(0, 1fr);
+  grid-template-rows: auto auto; /* title row, energy row */
+}
+
+@media (pointer: coarse) {
+  .card-left.has-rail {
+    grid-template-columns: auto minmax(0, 1fr); /* the checkbox is hidden on touch */
+  }
+}
+
+/* The rail and the text share the same two rows, so the caret sits level with the title
+   and the progress circle level with the energy state. */
+.card-left.has-rail > .checkbox,
+.card-left.has-rail > .subtask-rail,
+.card-left.has-rail > .card-body {
+  grid-row: 1 / span 2;
+}
+
+.card-left.has-rail > .card-body {
+  display: grid;
+  grid-template-rows: subgrid;
+}
+
+.subtask-rail {
+  display: grid;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  align-items: center;
+  color: var(--color-text-muted);
+}
+
+.subtask-rail .subtask-toggle {
+  grid-row: 1;
+}
+
+.subtask-rail .subtask-progress {
+  grid-row: 2;
+  font-size: var(--font-size-sm); /* same size as the energy state; the icon scales from it */
+  margin-top: var(--spacing-xs); /* same offset as the energy row */
+}
+
+.subtask-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: var(--opacity-faded);
+  position: relative;
+  transition: opacity var(--motion-fast);
+}
+
+.subtask-toggle::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.subtask-toggle:hover {
+  opacity: 1;
+}
+
+.subtask-toggle svg {
+  transform: rotate(90deg);
+  transition: transform var(--motion-standard);
+}
+
+.subtask-toggle[aria-expanded='false'] svg {
+  transform: rotate(0deg);
+}
+
+/* Collapsed: thin card edges on the page background, tucked under the parent. */
+.subtask-stack {
+  padding: 0 0 0 var(--size-nest-indent);
+  cursor: pointer;
+  animation: nest-fade var(--motion-standard) both;
+}
+
+/* Each tab is shaded by the one above it: the parent for the first, then each tab before. */
+.subtask-stack span {
+  position: relative;
+  display: block;
+  height: var(--spacing-sm);
+  border: var(--border-subtle);
+  border-top: 0;
+  border-radius: 0 0 0 var(--radius-sm);
+  background: var(--color-item-cards-bg);
+  box-shadow: var(--shadow-thumb);
+}
+
+.subtask-stack span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(var(--shadow-color-soft), transparent);
+  pointer-events: none;
+}
+
+/* Like a stack of paper: widest first, each one narrower. Same card colour and shading as the first,
+   so it reads as another card, not a gap (the next task's upward shadow adds the depth). */
+.subtask-stack span + span {
+  height: var(--spacing-xs);
+  margin-left: var(--spacing-md);
+}
+
+.is-grouped > .sortable-item:has(> .subtask-stack) + .sortable-item {
+  margin-top: calc(-1 * var(--border-hairline)); /* share one line with the stack above */
+}
+
+.is-grouped > .sortable-item:last-child:has(> .subtask-stack) .todo-swipe-wrapper {
+  border-bottom-right-radius: 0;
+}
+
+/* Expanded: the parent casts a soft shadow onto its subtasks. */
+.sortable-item.is-first-subtask::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--size-nest-indent);
+  right: 0;
+  height: var(--spacing-md);
+  background: linear-gradient(var(--shadow-color-soft), transparent);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* The next task casts a shadow up onto the sublist above it. */
+.active-stack > .is-nested + .sortable-item:not(.is-nested)::before,
+.active-stack > .sortable-item:has(> .subtask-stack) + .sortable-item::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - var(--border-hairline));
+  left: var(--size-nest-indent);
+  right: 0;
+  height: var(--spacing-md);
+  background: linear-gradient(to top, var(--shadow-color-soft), transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sortable-item.is-opening { animation: nest-open var(--motion-standard) both; }
+.sortable-item.is-closing { animation: nest-open var(--motion-standard) reverse both; }
+
+.sortable-item.is-opening > .todo-swipe-wrapper { animation: nest-settle var(--motion-standard) both; }
+.sortable-item.is-closing > .todo-swipe-wrapper { animation: nest-settle var(--motion-standard) reverse both; }
+
+@keyframes nest-open {
+  from { grid-template-rows: 0fr; opacity: 0; }
+  to   { grid-template-rows: 1fr; opacity: 1; }
+}
+
+@keyframes nest-settle {
+  from { transform: translateY(calc(-1 * var(--spacing-sm))); }
+  to   { transform: none; }
+}
+
+@keyframes nest-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Arrow-key hint, only for keyboard focus. */
+.card .drag-handle[data-hint]:focus-visible {
+  position: relative;
+}
+
+.drag-handle[data-hint]:focus-visible::after {
+  content: attr(data-hint);
+  position: absolute;
+  top: calc(100% + var(--spacing-xs));
+  right: 0;
+  white-space: nowrap;
+  font-size: var(--font-size-xs);
+  line-height: 1;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+/* Drop indicators: a line means "between", a dashed box means "within". */
+.sortable-item[data-drop]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--size-drop-line);
+  background: var(--color-accent-strong);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.sortable-item[data-drop='before']::after { top: 0; }
+.sortable-item[data-drop='after']::after  { bottom: 0; }
+
+.sortable-item[data-drop-nested]::after {
+  left: var(--size-nest-indent);
+}
+
+.sortable-item[data-drop='within']::after {
+  content: 'Make subtask';
+  top: var(--spacing-2xs);
+  bottom: var(--spacing-2xs);
+  left: var(--spacing-2xs);
+  right: var(--spacing-2xs);
+  height: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: var(--spacing-2xs) var(--spacing-sm);
+  border: var(--size-drop-line) dashed var(--color-accent-strong);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-accent-strong) 8%, transparent);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+}
+
+.drag-chip-area {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: grabbing;
+}
+
+.drag-chip {
+  display: flex;
+  gap: var(--spacing-sm);
+  max-width: 55%;
+  padding: var(--spacing-xs) var(--spacing-md);
+  border: var(--border-subtle);
+  border-left: var(--size-drop-line) solid var(--chip-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-item-cards-bg);
+  box-shadow: var(--shadow-surface);
+  font-size: var(--font-size-sm);
+}
+
+.drag-chip-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drag-chip-count {
+  color: var(--color-text-muted);
+}

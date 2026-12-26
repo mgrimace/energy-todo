@@ -1,0 +1,73 @@
+/* ================= Touch Devices (mobile/PWA) ================ */
+
+@media (pointer: coarse) {
+  /* Drag handle: always visible on touch (no hover to reveal it) */
+
+  .card {
+  padding-right: var(--spacing-xs);
+  }
+  
+  .card .drag-handle {
+    opacity: var(--opacity-dim);
+    pointer-events: auto;
+    width: var(--size-tap-target);
+    min-width: var(--size-tap-target);
+    height: var(--size-tap-target);
+  }
+
+  .drag-handle svg {
+    width: var(--size-icon-md);
+    height: var(--size-icon-md);
+  }
+
+  .drag-handle:active {
+    opacity: var(--opacity-active);
+  }
+
+  .card-left {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checkbox {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 1px;
+    height: 1px;
+  }
+
+  .task-save-btn {
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+
+  .search input {
+    font-size: var(--font-size-input);
+  }
+
+  .icon-toggle {
+    min-width: var(--size-tap-target);
+    height: var(--size-tap-target);
+  }
+
+  .tint-toggles .icon-toggle,
+  .theme-mode .theme-toggle {
+    min-width: var(--size-tap-target);
+    min-height: var(--size-tap-target);
+  }
+
+  .tint-slider-field {
+    --size-tint-slider-thumb: var(--size-tint-slider-thumb-touch);
+  }
+
+  .tint-slider {
+    height: var(--size-tap-target);
+  }
+}
+
+@media (max-width: 599px) and (pointer: coarse) {
+  .tint-toggles .icon-toggle,
+  .theme-mode .theme-toggle {
+    min-width: var(--size-chip-height);
+  }
+}

@@ -1,61 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
-import { DndContext, DragOverlay, PointerSensor, useDraggable, useSensor, useSensors } from '@dnd-kit/core'
-import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
+import { useState } from 'react'
+import { DndContext, DragOverlay } from '@dnd-kit/core'
 import useTodos from './hooks/useTodos'
-import { groupRows, moveIds, resolveDrop } from './lib/nesting'
+import useCollapsedGroups from './hooks/useCollapsedGroups'
+import useTaskDrag from './hooks/useTaskDrag'
+import { groupRows } from './lib/nesting'
 import Header from './components/Header'
 import FilterTabs from './components/FilterTabs'
 import TagFilter, { EMPTY_TAG_FILTER, matchesEnergy, matchesTagFilter } from './components/TagFilter'
 import TodoCard from './components/TodoCard'
+import DraggableTodo from './components/DraggableTodo'
 import TaskInput from './components/TaskInput'
 import TintToggles from './components/TintToggles'
 import ThemeToggle from './components/ThemeToggle'
-
-// Length of one standard motion beat, read from the --motion-standard token ("150ms ease").
-const motionBeatMs = () => {
-  const [, value, unit] = /([\d.]+)(ms|s)/.exec(getComputedStyle(document.documentElement).getPropertyValue('--motion-standard')) ?? []
-  return value ? parseFloat(value) * (unit === 's' ? 1000 : 1) : 0
-}
-const COLLAPSED_KEY = 'energy-todo-collapsed'
-const loadCollapsed = () => {
-  try { return new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY)) ?? []) } catch { return new Set() }
-}
-
-const ENERGY_LEVELS = ['low', 'medium', 'high']
-const flowColor = energy => (ENERGY_LEVELS.includes(energy) ? `var(--flow-${energy})` : undefined)
-
-// Edges of the tucked-away cards. The caret is the accessible control; this is a bonus click target.
-const SubtaskStack = ({ count, onClick }) => (
-  <div className="subtask-stack" aria-hidden="true" onClick={onClick}>
-    <span />
-    {count > 1 ? <span /> : null}
-  </div>
-)
-
-// Rows stay put while dragging; a line (between) or outline (within) shows the result.
-function DraggableTodo({ todo, dragging, drop, prevEnergy, nextEnergy, hiddenCount, firstSubtask, motionClass, ...cardProps }) {
-  const { attributes, listeners, setNodeRef } = useDraggable({ id: String(todo.id) })
-
-  const style = {
-    '--flow-base': flowColor(todo.energy),
-    '--flow-prev-base': flowColor(prevEnergy),
-    '--flow-next-base': flowColor(nextEnergy),
-  }
-
-  return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={`sortable-item ${dragging ? 'is-drag-source' : ''} ${firstSubtask ? 'is-first-subtask' : ''} ${cardProps.nested ? 'is-nested' : ''} ${motionClass || ''}`}
-      data-row-id={todo.id}
-      data-drop={drop?.move}
-      data-drop-nested={drop?.nested || undefined}
-    >
-      <TodoCard todo={todo} dragHandleProps={{ ...attributes, ...listeners }} {...cardProps} />
-      {hiddenCount ? <SubtaskStack count={hiddenCount} onClick={cardProps.onToggleCollapse} /> : null}
-    </div>
-  )
-}
 
 export default function App() {
   const { todos, loading, createTodo, updateTodo, deleteTodo, clearCompleted, reorderActive } = useTodos()
@@ -63,13 +19,9 @@ export default function App() {
   const [filter, setFilter] = useState('all')
   const [tagFilter, setTagFilter] = useState(EMPTY_TAG_FILTER) // { mode: 'show' | 'hide', keys: [...] }
   const [search, setSearch] = useState('')
-  const [activeId, setActiveId] = useState(null)
-  const [drop, setDrop] = useState(null)
-  const [announcement, setAnnouncement] = useState('') // spoken by screen readers
 
   const FILTER_ENERGY_MAP = { all: 'medium', quick: 'low', priority: 'medium', deep: 'high' }
   const syncedEnergy = FILTER_ENERGY_MAP[filter] ?? null
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
 
   const normalizedQuery = search.trim().toLowerCase()
 
@@ -108,35 +60,9 @@ export default function App() {
       ? `Clear #${tagFilter.keys[0]}`
       : 'Clear filtered'
 
-  // Collapsed parents are a per-device view preference.
-  const [collapsed, setCollapsed] = useState(loadCollapsed)
-  useEffect(() => {
-    try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsed])) } catch { /* not remembered */ }
-  }, [collapsed])
-  const setCollapsedFor = (id, closed) => setCollapsed(prev => {
-    const next = new Set(prev)
-    if (closed) next.add(id)
-    else next.delete(id)
-    return next
-  })
-
-  // Opening or closing a group fades and settles its subtasks over one standard beat (150ms).
-  // Closing keeps them mounted until the beat ends; reduced motion skips straight to the end state.
-  const [motion, setMotion] = useState(null)
-  const toggleGroup = (id, close) => {
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (still) return setCollapsedFor(id, close)
-    setMotion({ id, kind: close ? 'closing' : 'opening' })
-    if (!close) setCollapsedFor(id, false)
-    setTimeout(() => {
-      if (close) setCollapsedFor(id, true)
-      setMotion(null)
-    }, motionBeatMs())
-  }
-
   // Search and tag filtering open everything, so a match is never tucked out of sight.
   const forceOpen = Boolean(normalizedQuery) || tagFilter.keys.length > 0
-  const isCollapsed = id => !forceOpen && collapsed.has(id)
+  const { isCollapsed, setCollapsedFor, toggleGroup, motion } = useCollapsedGroups(forceOpen)
   const allRows = groupRows(activeTodos)
   const rows = allRows.filter(r => !r.nested || !isCollapsed(r.todo.parentId))
   const hiddenUnder = id => (isCollapsed(id) ? allRows.filter(r => r.nested && r.todo.parentId === id).length : 0)
@@ -151,72 +77,9 @@ export default function App() {
     }
   }
 
-  const applyDrop = (todo, next) => {
-    const ids = moveIds(allActiveTodos, todo.id, next)
-    const relinked = (todo.parentId ?? null) !== next.parentId
-    // Open the new parent so the task doesn't seem to vanish.
-    if (relinked && next.parentId) setCollapsedFor(next.parentId, false)
-    if (!relinked && ids.every((id, i) => id === allActiveTodos[i].id)) return
-    reorderActive(ids, relinked ? { id: todo.id, parent_id: next.parentId } : undefined).catch(error => {
-      setAnnouncement(`Could not save the change to ${todo.title}`)
-      if (import.meta.env.DEV) console.error('failed to reorder active todos', error)
-    })
-  }
-
-  const pointer = useRef({ y: 0, startX: 0, x: 0 })
-  useEffect(() => {
-    const track = event => { pointer.current.x = event.clientX; pointer.current.y = event.clientY }
-    window.addEventListener('pointermove', track, true)
-    return () => window.removeEventListener('pointermove', track, true)
-  }, [])
-
-  const dragged = todos.find(t => String(t.id) === String(activeId))
-  const findDrop = () => dragged && resolveDrop({
-    rows,
-    rects: rows.map(r => document.querySelector(`[data-row-id="${r.todo.id}"]`).getBoundingClientRect()),
-    drag: dragged,
-    hasSubtasks: subtasksOf(dragged.id).length > 0,
-    y: pointer.current.y,
-    dx: pointer.current.x - pointer.current.startX,
+  const { dndProps, dragged, drop, announcement, peersOf, moveToEdge, onNestKey } = useTaskDrag({
+    todos, rows, activeTodos: allActiveTodos, subtasksOf, reorderActive, setCollapsedFor,
   })
-
-  const onDragStart = ({ active, activatorEvent }) => {
-    pointer.current = { startX: activatorEvent.clientX, x: activatorEvent.clientX, y: activatorEvent.clientY }
-    setActiveId(active.id)
-  }
-  const onDragMove = () => setDrop(findDrop())
-  const onDragCancel = () => { setActiveId(null); setDrop(null) }
-  const onDragEnd = () => {
-    const next = findDrop()
-    onDragCancel()
-    if (next) applyDrop(dragged, next)
-  }
-
-  // Send to top/bottom: subtasks move among their siblings, everything else among top-level rows.
-  const peersOf = row => rows.filter(r => r.nested === row.nested && (!row.nested || r.todo.parentId === row.todo.parentId))
-  const moveToEdge = (row, edge) => {
-    const peers = peersOf(row)
-    const target = edge === 'top' ? peers[0] : peers.at(-1)
-    applyDrop(row.todo, { move: edge === 'top' ? 'before' : 'after', targetId: target.todo.id, parentId: row.todo.parentId ?? null })
-  }
-
-  const onNestKey = (event, todo, index) => {
-    if (event.key === 'ArrowRight') {
-      event.preventDefault()
-      const above = rows.slice(0, index).reverse().find(r => !r.todo.parentId)
-      if (todo.parentId) setAnnouncement(`${todo.title} is already a subtask`)
-      else if (subtasksOf(todo.id).length) setAnnouncement(`${todo.title} has subtasks, so it cannot become one`)
-      else if (!above) setAnnouncement('There is no task above to nest under')
-      else {
-        setAnnouncement(`${todo.title} is now a subtask of ${above.todo.title}`)
-        applyDrop(todo, { move: 'within', targetId: above.todo.id, parentId: above.todo.id })
-      }
-    } else if (event.key === 'ArrowLeft' && todo.parentId) {
-      event.preventDefault()
-      setAnnouncement(`${todo.title} is no longer a subtask`)
-      applyDrop(todo, { move: 'after', targetId: todo.parentId, parentId: null })
-    }
-  }
 
   return (
     <div className="app">
@@ -247,16 +110,7 @@ export default function App() {
             <div className="list">
               {activeTodos.length === 0 && completedTodos.length === 0 ? <p className="muted">No matching todos</p> : null}
 
-              <DndContext
-                sensors={sensors}
-                // A subtask may also move sideways: dragging it left pulls it out.
-                modifiers={dragged?.parentId ? [] : [restrictToVerticalAxis]}
-                accessibility={{ screenReaderInstructions: { draggable: 'Use the right arrow to make this a subtask of the task above, or the left arrow to pull it out.' } }}
-                onDragStart={onDragStart}
-                onDragMove={onDragMove}
-                onDragEnd={onDragEnd}
-                onDragCancel={onDragCancel}
-              >
+              <DndContext {...dndProps}>
                 <div className={`stacked-list active-stack ${isGrouped ? 'is-grouped' : ''}`}>
                   {rows.map((row, index) => {
                     const t = row.todo

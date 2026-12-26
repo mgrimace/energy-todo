@@ -1,0 +1,145 @@
+/* ================= Footer Tint Toggles ================ */
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-2xl);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.tint-toggles,
+.theme-mode {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tint-toggles .icon-toggle {
+  min-width: 0;
+  padding: 0 var(--spacing-sm);
+  position: relative;
+}
+
+.tint-toggles .icon-toggle[aria-pressed='false']::after {
+  content: '';
+  position: absolute;
+  width: var(--size-icon-sm);
+  height: var(--border-hairline);
+  background: currentColor;
+  transform: rotate(-45deg);
+}
+
+.icon-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--filter-control-height);
+  height: var(--filter-control-height);
+  padding: 0;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  opacity: var(--opacity-faded);
+  transition: opacity var(--motion-fast), color var(--motion-fast), background var(--motion-fast);
+}
+
+.icon-toggle[aria-pressed='true'] {
+  color: var(--color-text);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .icon-toggle:hover {
+    opacity: 1;
+    background: var(--surface-hover);
+  }
+}
+
+/* ================= Move To Top / Bottom ================ */
+.card-move {
+  display: none;
+  align-items: center;
+  gap: var(--spacing-2xs);
+  flex: 0 0 auto;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 600px) {
+  .card-move {
+    display: inline-flex;
+  }
+}
+
+.card-move-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-sm);
+  height: var(--size-checkbox);
+  padding: 0;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast);
+}
+
+.card-move-btn svg {
+  pointer-events: none;
+}
+
+.card-move-btn:disabled {
+  visibility: hidden;
+}
+
+.card:focus-within .card-move-btn {
+  opacity: var(--opacity-faded);
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .card:hover .card-move-btn {
+    opacity: var(--opacity-faded);
+    pointer-events: auto;
+  }
+
+  .card .card-move-btn:hover {
+    opacity: 1;
+  }
+}
+
+/* ================= Drag Handle ================ */
+.drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-checkbox);
+  height: var(--size-checkbox);
+  padding: 0;
+  color: var(--color-text-muted);
+  opacity: var(--opacity-dim);
+  cursor: grab;
+  background: transparent;
+  border: none;
+  flex: 0 0 auto;
+  touch-action: none;
+  transition: opacity var(--motion-fast);
+}
+
+@media (hover: hover) {
+  .drag-handle:hover {
+    opacity: var(--opacity-active);
+  }
+}
+
+.drag-handle svg {
+  pointer-events: none;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}

@@ -10,31 +10,20 @@ COPY frontend/public ./public
 COPY frontend/src ./src
 RUN npm run build
 
-# Stage 2 — prepare Rust dependency recipe
-FROM rust:1.100-slim AS chef
-RUN cargo install cargo-chef --locked
-WORKDIR /app/backend
-COPY backend/Cargo.toml ./
-COPY backend/Cargo.lock ./
-COPY backend/src ./src
-RUN cargo chef prepare --recipe-path recipe.json
-
-# Stage 3 — build Rust backend using cached dependencies
+# Stage 2 — build the Rust backend, with the built frontend compiled into the binary.
+# The cache mounts keep downloaded crates and compiled dependencies between builds, so only changed code is
+# rebuilt; the binary is copied out in the same step because a cache mount is not part of the image.
 FROM rust:1.100-slim AS backend-builder
-COPY --from=chef /usr/local/cargo/bin/cargo-chef /usr/local/cargo/bin/cargo-chef
 WORKDIR /app/backend
-COPY --from=chef /app/backend/recipe.json recipe.json
-COPY backend/Cargo.toml ./
-COPY backend/Cargo.lock ./
+COPY backend/Cargo.toml backend/Cargo.lock backend/build.rs ./
+COPY backend/src ./src
+COPY --from=frontend-builder /app/frontend/dist /app/frontend/dist
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
 	--mount=type=cache,target=/app/backend/target \
-	cargo chef cook --release --locked --recipe-path recipe.json
-COPY backend/src ./src
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
 	cargo build --release --locked && \
-	strip target/release/energy_todo_backend
+	cp target/release/energy_todo_backend /usr/local/bin/energy_todo_backend
 
-# Stage 4 — minimal runtime image
+# Stage 3 — minimal runtime image
 FROM debian:trixie-slim
 RUN apt-get update \
 	&& apt-get install -y --no-install-recommends ca-certificates gosu \
@@ -42,8 +31,7 @@ RUN apt-get update \
 	&& groupadd --system app \
 	&& useradd --system --create-home --gid app --uid 10001 app
 WORKDIR /app
-COPY --from=backend-builder /app/backend/target/release/energy_todo_backend ./energy_todo_backend
-COPY --from=frontend-builder /app/frontend/dist ./dist
+COPY --from=backend-builder /usr/local/bin/energy_todo_backend ./energy_todo_backend
 COPY backend/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN mkdir -p /app/data \
 	&& chmod +x /usr/local/bin/entrypoint.sh \
