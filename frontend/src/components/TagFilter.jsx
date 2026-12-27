@@ -1,5 +1,5 @@
 import React from 'react'
-import { FunnelIcon } from '@phosphor-icons/react'
+import { FunnelIcon, XCircleIcon } from '@phosphor-icons/react'
 
 // The row under the tabs (narrow) holds 3 before "+N"; the desktop column has room for more.
 // WIDE_QUERY must match the desktop breakpoint in styles.css (Filter & Search Controls).
@@ -179,6 +179,13 @@ export default function TagFilter({ todos, filter, tagFilter, setTagFilter }) {
           ) : null}
         </div>
       </div>
+      {wide && hasFilter ? (
+        // Desktop only: the same reset as the funnel, shaped like the search box's clear button. The funnel is
+        // already a Tab stop for it, so this one is not.
+        <button type="button" className="tag-filter-clear" aria-label="Clear tag filters" tabIndex={-1} onClick={reset}>
+          <XCircleIcon size="1em" weight="fill" aria-hidden="true" />
+        </button>
+      ) : null}
     </div>
   )
 }

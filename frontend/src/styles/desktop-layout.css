@@ -64,7 +64,7 @@
     grid-column: 2;
     grid-row: 1 / span 2;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-content: start;
     align-items: center;
     align-self: start;
@@ -94,6 +94,34 @@
     letter-spacing: 0;
     text-transform: none;
     color: var(--tag-subdued);
+  }
+
+  /* Clear button at the right end of the header row, the size of the funnel at the left end */
+  .tag-filter-clear {
+    grid-column: 3;
+    grid-row: 1;
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    height: var(--tag-header-height);
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--font-size-xs); /* the funnel's size, so --tag-icon-size (1em) matches it */
+    color: var(--tag-subdued);
+    cursor: pointer;
+  }
+
+  .tag-filter-clear svg {
+    width: var(--tag-icon-size);
+    height: var(--tag-icon-size);
+  }
+
+  /* A larger area to hit, without making the button any bigger */
+  .tag-filter-clear::after { content: ''; position: absolute; inset: 0 -6px; }
+
+  @media (hover: hover) {
+    .tag-filter-clear:hover { color: var(--color-text); }
   }
 
   /* One tag per row: name left, count right, so counts line up in a column */
