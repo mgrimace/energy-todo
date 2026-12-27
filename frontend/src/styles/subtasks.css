@@ -338,3 +338,24 @@
 .drag-chip-count {
   color: var(--color-text-muted);
 }
+
+/* Card background off (footer toggle): the list reads as a flat wireframe, like completed tasks. Cards take the
+   page's colour rather than none, so the swipe colours stay hidden behind them. Tint, hover and focus still show.
+   This sits after the grouped-list rules so that it wins over their shadows. */
+:root[data-card-bg='off'] .active-stack {
+  --color-item-cards-bg: var(--color-bg);
+  box-shadow: none;
+  filter: none;
+}
+
+:root[data-card-bg='off'] .active-stack .subtask-stack span {
+  box-shadow: none;
+}
+
+/* The shading that gives stacked cards and subtasks depth. */
+:root[data-card-bg='off'] .active-stack .subtask-stack span::before,
+:root[data-card-bg='off'] .active-stack > .sortable-item.is-first-subtask::before,
+:root[data-card-bg='off'] .active-stack > .is-nested + .sortable-item:not(.is-nested)::before,
+:root[data-card-bg='off'] .active-stack > .sortable-item:has(> .subtask-stack) + .sortable-item::before {
+  display: none;
+}

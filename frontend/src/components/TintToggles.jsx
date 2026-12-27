@@ -1,19 +1,20 @@
 import React from 'react'
-import { RowsIcon, TabsIcon } from '@phosphor-icons/react'
+import { CardsIcon, RowsIcon, TabsIcon } from '@phosphor-icons/react'
 
 const STORAGE_KEY = 'energy-todo-tint-targets'
 
 const TARGETS = [
   { key: 'header', label: 'Header tint', Icon: TabsIcon },
   { key: 'list', label: 'List tint', Icon: RowsIcon },
+  { key: 'cards', label: 'Card background', Icon: CardsIcon },
 ]
 
 const readStored = () => {
   try {
     const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY))
-    return { header: parsed?.header !== false, list: parsed?.list !== false }
+    return { header: parsed?.header !== false, list: parsed?.list !== false, cards: parsed?.cards !== false }
   } catch {
-    return { header: true, list: true }
+    return { header: true, list: true, cards: true }
   }
 }
 
@@ -33,6 +34,7 @@ export default function TintToggles() {
     const root = document.documentElement
     root.dataset.tintHeader = enabled.header ? 'on' : 'off'
     root.dataset.tintList = enabled.list ? 'on' : 'off'
+    root.dataset.cardBg = enabled.cards ? 'on' : 'off'
     storeValue(enabled)
   }, [enabled])
 
