@@ -359,3 +359,26 @@
 :root[data-card-bg='off'] .active-stack > .sortable-item:has(> .subtask-stack) + .sortable-item::before {
   display: none;
 }
+
+/* Focus mode fades everything from the fourth task down, including its top border. Where that border is also
+   the third card's bottom edge, the third task draws the line itself instead, so it stays at full strength.
+   Plain list: the rows draw the separators. */
+.active-stack:not(.is-grouped) > .sortable-item:nth-child(3):not(:last-child) {
+  border-bottom: var(--border-hairline) solid var(--color-border);
+}
+
+.active-stack:not(.is-grouped) > .sortable-item:nth-child(3) + .sortable-item {
+  border-top-width: 0;
+}
+
+/* With groups the cards draw the edges, and parents and the last subtask already have their own bottom line.
+   That leaves two cases: two ordinary tasks, or two subtasks. */
+.is-grouped > .sortable-item:nth-child(3):not(.is-nested, :has(> .subtask-stack)):has(+ .sortable-item:not(.is-nested)) .todo-swipe-wrapper,
+.is-grouped > .is-nested:nth-child(3):has(+ .is-nested) .todo-swipe-wrapper {
+  border-bottom: var(--border-subtle);
+}
+
+.is-grouped > .sortable-item:nth-child(3):not(.is-nested, :has(> .subtask-stack)) + .sortable-item:not(.is-nested) .todo-swipe-wrapper,
+.is-grouped > .is-nested:nth-child(3) + .is-nested .todo-swipe-wrapper {
+  border-top: 0;
+}
