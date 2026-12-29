@@ -215,18 +215,42 @@
   position: relative;
 }
 
-.title-input {
-  width: 100%;
-  height: auto;
-  border: 0;
-  border-bottom: var(--border-hairline) solid var(--color-border);
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-text);
+/* The edit box grows with its text: an invisible copy of the text shares the same grid cell and sets the height,
+   so nothing has to be measured. The copy and the textarea must wrap identically. */
+.title-grow {
+  display: grid;
+}
+
+.title-grow::after {
+  content: attr(data-value) ' ';
+  visibility: hidden;
+}
+
+.title-input,
+.title-grow::after {
+  grid-area: 1 / 1;
+  min-width: 0;
   padding: var(--spacing-xs) 0 var(--spacing-2xs);
+  border: 0;
+  border-bottom: var(--border-hairline) solid transparent;
+  font-family: inherit;
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-base);
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.title-input {
+  width: 100%;
+  margin: 0;
+  resize: none;
+  overflow: hidden;
+  border-bottom-color: var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
   transition: border-color var(--motion-standard);
 }
 

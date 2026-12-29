@@ -71,7 +71,8 @@ export default function TodoCard({ todo, onToggle, onDelete, onEditTitle, onEdit
   }
 
   const handleTitleChange = async (event) => {
-    const newValue = event.target.value
+    // A title is one line: pasted line breaks become spaces.
+    const newValue = event.target.value.replace(/\s*[\r\n]+\s*/g, ' ')
     const match = newValue.match(/#(\w[\w-]*)([, ])$/)
     if (match) {
       const newTag = match[1]
@@ -163,26 +164,35 @@ export default function TodoCard({ todo, onToggle, onDelete, onEditTitle, onEdit
         ) : null}
         <div className="card-body">
           {isEditing ? (
-            <input
-              type="text"
-              className="title-input"
-              value={draftTitle}
-              onChange={handleTitleChange}
-              onBlur={saveEditing}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.preventDefault()
-                  saveEditing()
-                }
+            // A textarea so a long title wraps as it does when not editing. data-value sizes it (see .title-grow).
+            <div className="title-grow" data-value={draftTitle}>
+              <textarea
+                className="title-input"
+                rows={1}
+                value={draftTitle}
+                onChange={handleTitleChange}
+                onBlur={saveEditing}
+                onFocus={(event) => {
+                  // A textarea starts with the cursor at the beginning; keep it at the end.
+                  const end = event.target.value.length
+                  event.target.setSelectionRange(end, end)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault()
+                    saveEditing()
+                  }
 
-                if (event.key === 'Escape') {
-                  event.preventDefault()
-                  cancelEditing()
-                }
-              }}
-              aria-label="Edit task title"
-              autoFocus
-            />
+                  if (event.key === 'Escape') {
+                    event.preventDefault()
+                    cancelEditing()
+                  }
+                }}
+                aria-label="Edit task title"
+                enterKeyHint="done"
+                autoFocus
+              />
+            </div>
           ) : (
             <button
               type="button"
