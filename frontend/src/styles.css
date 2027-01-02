@@ -11,7 +11,8 @@
 @import './styles/todo-list.css'; /* Task cards and the list. */
 @import './styles/subtasks.css'; /* Nesting, dragging and drop indicators. */
 @import './styles/todo-meta.css'; /* Energy badge and completed section. */
-@import './styles/todo-controls.css'; /* Footer tint toggles, move to top/bottom, drag handle. */
+@import './styles/todo-controls.css'; /* Footer, move to top/bottom, drag handle. */
+@import './styles/settings.css'; /* Settings dialog. */
 @import './styles/helpers.css'; /* Shared helpers. */
 @import './styles/touch.css'; /* Touch devices (mobile and PWA). */
 @import './styles/swipe.css'; /* Swipe gestures. */

@@ -50,8 +50,7 @@
     height: var(--size-tap-target);
   }
 
-  .tint-toggles .icon-toggle,
-  .theme-mode .theme-toggle {
+  .settings-trigger {
     min-width: var(--size-tap-target);
     min-height: var(--size-tap-target);
   }
@@ -66,8 +65,7 @@
 }
 
 @media (max-width: 599px) and (pointer: coarse) {
-  .tint-toggles .icon-toggle,
-  .theme-mode .theme-toggle {
+  .settings-trigger {
     min-width: var(--size-chip-height);
   }
 }

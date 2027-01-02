@@ -1,9 +1,11 @@
 import { createContext, useContext, useLayoutEffect, useMemo, useState } from 'react'
 import { themes } from '../themes'
 import { applyTheme } from '../themes/themeManager'
+import { buildCustomTheme, CUSTOM_ID } from '../lib/customTheme'
 
 const MODE_STORAGE_KEY = 'todo_mode'
 const THEME_STORAGE_KEY = 'todo_theme'
+const CUSTOM_STORAGE_KEY = 'todo_custom_theme'
 const DEFAULT_THEME_ID = 'default'
 const ThemeContext = createContext(null)
 
@@ -19,7 +21,17 @@ const readStoredMode = () => {
 const readStoredThemeId = () => {
   try {
     const value = window.localStorage.getItem(THEME_STORAGE_KEY)
-    return themes.some(theme => theme.id === value) ? value : null
+    return value === CUSTOM_ID || themes.some(theme => theme.id === value) ? value : null
+  } catch {
+    return null
+  }
+}
+
+// Only the changed colours are stored: { base: themeId, light: {...}, dark: {...} }
+const readStoredCustom = () => {
+  try {
+    const value = JSON.parse(window.localStorage.getItem(CUSTOM_STORAGE_KEY))
+    return value && typeof value.base === 'string' ? value : null
   } catch {
     return null
   }
@@ -41,8 +53,14 @@ export function ThemeProvider({ children }) {
   const [mode, setMode] = useState(getInitialMode)
   const [themeId, setThemeId] = useState(() => readStoredThemeId() || DEFAULT_THEME_ID)
 
+  const [custom, setCustom] = useState(readStoredCustom)
+  const allThemes = useMemo(() => {
+    const customTheme = buildCustomTheme(themes, custom)
+    return customTheme ? [...themes, customTheme] : themes
+  }, [custom])
+  const selectedTheme = allThemes.find(theme => theme.id === themeId) || allThemes[0]
+
   useLayoutEffect(() => {
-    const selectedTheme = themes.find(theme => theme.id === themeId) || themes[0]
     applyTheme(selectedTheme, mode)
     document.documentElement.classList.toggle('dark', mode === 'dark')
 
@@ -59,17 +77,33 @@ export function ThemeProvider({ children }) {
     try {
       window.localStorage.setItem(MODE_STORAGE_KEY, mode)
       window.localStorage.setItem(THEME_STORAGE_KEY, selectedTheme.id)
+      if (custom) window.localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(custom))
+      else window.localStorage.removeItem(CUSTOM_STORAGE_KEY)
     } catch {
       // ignore storage failures in private/restricted browsing modes
     }
-  }, [mode, themeId])
+  }, [mode, selectedTheme, custom])
 
   const value = useMemo(() => {
-    const selectedTheme = themes.find(theme => theme.id === themeId) || themes[0]
     const toggleMode = () => setMode(prev => (prev === 'dark' ? 'light' : 'dark'))
 
+    // Changing a colour moves to "Custom". It starts from whatever theme is showing, so nothing jumps.
+    const setColor = (key, color) => {
+      const start = themeId === CUSTOM_ID && custom ? custom : { base: selectedTheme.id, light: {}, dark: {} }
+      setCustom({ ...start, [mode]: { ...start[mode], [key]: color } })
+      setThemeId(CUSTOM_ID)
+    }
+    // Drops the custom colours and goes back to the theme they started from.
+    const resetColors = () => {
+      setThemeId(custom?.base || DEFAULT_THEME_ID)
+      setCustom(null)
+    }
+
     return {
-      themes,
+      themes: allThemes,
+      setColor,
+      resetColors,
+      hasCustom: Boolean(custom),
       mode,
       setMode,
       toggleMode,
@@ -77,7 +111,7 @@ export function ThemeProvider({ children }) {
       setThemeId,
       selectedTheme
     }
-  }, [mode, themeId])
+  }, [mode, themeId, custom, allThemes, selectedTheme])
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }

@@ -1,0 +1,161 @@
+/* The settings dialog, opened from the gear in the footer. */
+.settings-dialog {
+  width: min(30rem, calc(100vw - 2 * var(--spacing-lg)));
+  max-height: min(90dvh, 48rem);
+  padding: 0;
+  border: var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  box-shadow: var(--shadow-surface);
+  font-size: var(--font-size-sm);
+}
+
+.settings-dialog::backdrop {
+  background: rgb(0 0 0 / 35%);
+}
+
+.settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg);
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settings-dialog h2,
+.settings-dialog h3 {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.settings-dialog h2 {
+  font-size: var(--font-size-md);
+}
+
+.settings-dialog h3 {
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
+
+.settings-hint {
+  color: var(--text-dim);
+  font-size: var(--font-size-xs);
+  font-weight: normal;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-height: var(--size-tap-target);
+  cursor: pointer;
+}
+
+.settings-row span {
+  flex: 1;
+}
+
+.settings-row input[type='checkbox'] {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  accent-color: var(--color-accent);
+}
+
+.settings-segments {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-xs);
+}
+
+.settings-segments button,
+.settings-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  min-height: var(--filter-control-height);
+  border: var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.settings-segments button[aria-pressed='true'] {
+  background: var(--color-item-cards-bg);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.settings-reset {
+  padding: 0 var(--spacing-md);
+}
+
+.settings-reset:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.settings-colors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--spacing-md);
+  margin-block: var(--spacing-sm);
+}
+
+.settings-row input[type='color'] {
+  width: var(--filter-control-height);
+  height: var(--filter-control-height);
+  padding: 0;
+  border: var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.settings-row input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.settings-row input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: var(--radius-xs);
+}
+
+.settings-row input[type='color']::-moz-color-swatch {
+  border: 0;
+  border-radius: var(--radius-xs);
+}
+
+.settings-warning {
+  margin: 0 0 var(--spacing-sm);
+  color: var(--color-warning);
+}
+
+.settings-preview {
+  padding: var(--spacing-sm);
+  border: var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.settings-preview-band {
+  margin: calc(-1 * var(--spacing-sm)) calc(-1 * var(--spacing-sm)) var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-bottom: var(--border-subtle);
+  background: linear-gradient(to right, var(--tint-from), var(--tint-via), var(--tint-to));
+}
+
+.settings-preview-accent {
+  color: var(--color-accent);
+}
+
+.settings-preview p {
+  margin: var(--spacing-xs) 0 0;
+}

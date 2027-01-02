@@ -10,8 +10,7 @@ import TagFilter, { EMPTY_TAG_FILTER, matchesEnergy, matchesTagFilter } from './
 import TodoCard from './components/TodoCard'
 import DraggableTodo from './components/DraggableTodo'
 import TaskInput from './components/TaskInput'
-import TintToggles from './components/TintToggles'
-import ThemeToggle from './components/ThemeToggle'
+import Settings from './components/Settings'
 
 export default function App() {
   const { todos, loading, createTodo, updateTodo, deleteTodo, clearCompleted, reorderActive } = useTodos()
@@ -193,11 +192,7 @@ export default function App() {
             </div>
           )}
           <footer className="app-footer" role="contentinfo">
-            <TintToggles />
-            <div className="theme-mode">
-              <span>Mode:</span>
-              <ThemeToggle />
-            </div>
+            <Settings />
           </footer>
         </div>
       </main>
